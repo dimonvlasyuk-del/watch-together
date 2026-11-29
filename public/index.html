@@ -68,6 +68,7 @@
       <div>&#1050;&#1086;&#1084;&#1085;&#1072;&#1090;&#1072;: <span class="room-id" id="roomName"></span></div>
       <div class="status" id="userCount">&#1055;&#1086;&#1076;&#1082;&#1083;&#1102;&#1095;&#1077;&#1085;&#1080;&#1077;&#8230;</div>
     </div>
+    <div class="status" id="roleNote" style="margin-top:8px"></div>
     <div class="row" style="margin-top:15px">
       <div>
         <label for="videoUrl">&#1057;&#1089;&#1099;&#1083;&#1082;&#1072; &#1085;&#1072; &#1074;&#1080;&#1076;&#1077;&#1086; (YouTube &#1080;&#1083;&#1080; &#1087;&#1088;&#1103;&#1084;&#1072;&#1103; MP4)</label>
@@ -99,6 +100,8 @@
   const video = $("video"), ytBox = $("ytBox");
   let room = "";
   let currentSrc = "";
+  let isHost = false;          // only the room creator may pause
+  let roomPaused = true;       // last known room state
   let mode = "html5";          // "html5" | "yt"
   let remoteUntil = 0;         // until this moment, player events are treated as echo of a remote command
   const isRemote = () => Date.now() < remoteUntil;
@@ -216,6 +219,7 @@
   }
 
   function applyPlayback(time, paused, hardSeek) {
+    roomPaused = paused;
     whenReady(() => {
       markRemote(mode === "yt" ? 1000 : 350);
       if (hardSeek || Math.abs(getTime() - time) > 0.8) seek(time);
@@ -249,6 +253,8 @@
     if (!room) return showError("joinError", "\u0412\u0432\u0435\u0434\u0438 \u043a\u043e\u0434 \u043a\u043e\u043c\u043d\u0430\u0442\u044b.");
     showError("joinError", "");
     $("roomName").textContent = room;
+    try { isHost = localStorage.getItem("host:" + room) === "1"; } catch { isHost = false; }
+    $("roleNote").textContent = isHost ? "\u0412\u044b \u0441\u043e\u0437\u0434\u0430\u0442\u0435\u043b\u044c \u043a\u043e\u043c\u043d\u0430\u0442\u044b: \u0442\u043e\u043b\u044c\u043a\u043e \u0432\u044b \u043c\u043e\u0436\u0435\u0442\u0435 \u0441\u0442\u0430\u0432\u0438\u0442\u044c \u0432\u0438\u0434\u0435\u043e \u043d\u0430 \u043f\u0430\u0443\u0437\u0443." : "\u0421\u0442\u0430\u0432\u0438\u0442\u044c \u043d\u0430 \u043f\u0430\u0443\u0437\u0443 \u043c\u043e\u0436\u0435\u0442 \u0442\u043e\u043b\u044c\u043a\u043e \u0441\u043e\u0437\u0434\u0430\u0442\u0435\u043b\u044c \u043a\u043e\u043c\u043d\u0430\u0442\u044b.";
     joinPanel.classList.add("hidden");
     roomPanel.classList.remove("hidden");
     history.replaceState(null, "", "#" + encodeURIComponent(room));
@@ -257,6 +263,7 @@
 
   $("createBtn").addEventListener("click", () => {
     const code = randomRoom();
+    try { localStorage.setItem("host:" + code, "1"); } catch {}
     $("roomInput").value = code;
     enterRoom(code);
   });
@@ -297,9 +304,26 @@
     applyPlayback(Number(state.currentTime) || 0, !!state.paused, false);
   });
 
+  function isEnded() {
+    if (mode === "yt") return !!(ytReady && yt.getPlayerState && yt.getPlayerState() === 0);
+    return video.ended;
+  }
+
   function sendPlayback() {
     if (!room || isRemote() || !currentSrc) return;
-    socket.emit("playback", { currentTime: getTime(), paused: isPaused() });
+    const paused = isPaused();
+    if (!isHost && paused) {
+      // a guest tried to pause while the room is playing: resume, do not broadcast
+      if (!roomPaused && !isEnded()) {
+        markRemote(mode === "yt" ? 1000 : 350);
+        play();
+        showError("roomError", "\u0421\u0442\u0430\u0432\u0438\u0442\u044c \u043d\u0430 \u043f\u0430\u0443\u0437\u0443 \u043c\u043e\u0436\u0435\u0442 \u0442\u043e\u043b\u044c\u043a\u043e \u0441\u043e\u0437\u0434\u0430\u0442\u0435\u043b\u044c \u043a\u043e\u043c\u043d\u0430\u0442\u044b.");
+        setTimeout(() => showError("roomError", ""), 3000);
+      }
+      return;
+    }
+    roomPaused = paused;
+    socket.emit("playback", { currentTime: getTime(), paused });
   }
   video.addEventListener("play", () => { if (mode === "html5") sendPlayback(); });
   video.addEventListener("pause", () => { if (mode === "html5") sendPlayback(); });
