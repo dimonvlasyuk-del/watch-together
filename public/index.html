@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="ru">
 <head>
@@ -71,21 +72,17 @@
     <div class="status" id="roleNote" style="margin-top:8px"></div>
     <div class="row" style="margin-top:15px">
       <div>
-        <label for="videoUrl">Ссылка на видео (YouTube, Vimeo, MP4/WebM, HLS .m3u8)</label>
-        <input id="videoUrl" type="url" placeholder="https://… (YouTube, Vimeo или прямая ссылка на файл)" inputmode="url">
+        <label for="videoUrl">&#1057;&#1089;&#1099;&#1083;&#1082;&#1072; &#1085;&#1072; &#1074;&#1080;&#1076;&#1077;&#1086; (YouTube &#1080;&#1083;&#1080; &#1087;&#1088;&#1103;&#1084;&#1072;&#1103; MP4)</label>
+        <input id="videoUrl" type="url" placeholder="https://youtu.be/&#8230; &#1080;&#1083;&#1080; https://example.com/video.mp4" inputmode="url">
       </div>
       <button id="loadVideoBtn">&#1047;&#1072;&#1075;&#1088;&#1091;&#1079;&#1080;&#1090;&#1100;</button>
     </div>
     <div class="video-wrap" style="margin-top:14px">
       <video id="video" controls playsinline webkit-playsinline preload="metadata"></video>
       <div class="yt-box hidden" id="ytBox"><div id="ytPlayer"></div></div>
-      <div class="yt-box hidden" id="vimeoBox"></div>
     </div>
     <div class="video-note">
       &#1059;&#1087;&#1088;&#1072;&#1074;&#1083;&#1077;&#1085;&#1080;&#1077; &#1074;&#1086;&#1089;&#1087;&#1088;&#1086;&#1080;&#1079;&#1074;&#1077;&#1076;&#1077;&#1085;&#1080;&#1077;&#1084; &#1089;&#1080;&#1085;&#1093;&#1088;&#1086;&#1085;&#1080;&#1079;&#1080;&#1088;&#1091;&#1077;&#1090;&#1089;&#1103; &#1091; &#1074;&#1089;&#1077;&#1093; &#1091;&#1095;&#1072;&#1089;&#1090;&#1085;&#1080;&#1082;&#1086;&#1074;. &#1053;&#1072; iPhone &#1080; Android &#1079;&#1072;&#1087;&#1091;&#1089;&#1082; &#1074;&#1080;&#1076;&#1077;&#1086; &#1084;&#1086;&#1078;&#1077;&#1090; &#1090;&#1088;&#1077;&#1073;&#1086;&#1074;&#1072;&#1090;&#1100; &#1085;&#1072;&#1078;&#1072;&#1090;&#1080;&#1103; &#1082;&#1085;&#1086;&#1087;&#1082;&#1080; Play &#1085;&#1072; &#1089;&#1072;&#1084;&#1086;&#1084; &#1091;&#1089;&#1090;&#1088;&#1086;&#1081;&#1089;&#1090;&#1074;&#1077; &#8212; &#1101;&#1090;&#1086; &#1086;&#1075;&#1088;&#1072;&#1085;&#1080;&#1095;&#1077;&#1085;&#1080;&#1077; &#1084;&#1086;&#1073;&#1080;&#1083;&#1100;&#1085;&#1099;&#1093; &#1073;&#1088;&#1072;&#1091;&#1079;&#1077;&#1088;&#1086;&#1074;.
-    </div>
-    <div class="video-note">
-      Что можно включить: YouTube, Vimeo и <b>прямые ссылки на видеофайл</b> (.mp4, .webm, .ogv, .mov, .m4v, .mkv) или поток .m3u8 (HLS). Ссылка на обычную страницу сайта с фильмом не сработает — нужна именно ссылка на сам файл или поток.
     </div>
     <div class="row" style="margin-top:14px">
       <button class="secondary" id="copyBtn" style="flex:1">&#1057;&#1082;&#1086;&#1087;&#1080;&#1088;&#1086;&#1074;&#1072;&#1090;&#1100; &#1087;&#1088;&#1080;&#1075;&#1083;&#1072;&#1096;&#1077;&#1085;&#1080;&#1077;</button>
@@ -101,13 +98,13 @@
   const socket = io();
   const $ = (id) => document.getElementById(id);
   const joinPanel = $("joinPanel"), roomPanel = $("roomPanel");
-  const video = $("video"), ytBox = $("ytBox"), vimeoBox = $("vimeoBox");
+  const video = $("video"), ytBox = $("ytBox");
   let room = "";
   let currentSrc = "";
   let isHost = false;          // set by the server ("role" event); only the host may pause
   let hostToken = "";
   let roomPaused = true;       // last known room state
-  let mode = "html5";          // "html5" (файлы и HLS) | "yt" | "vimeo"
+  let mode = "html5";          // "html5" | "yt"
   let remoteUntil = 0;         // until this moment, player events are treated as echo of a remote command
   const isRemote = () => Date.now() < remoteUntil;
   const markRemote = (ms) => { remoteUntil = Math.max(remoteUntil, Date.now() + ms); };
@@ -196,105 +193,14 @@
     lastT = t; lastAt = now;
   }, 500);
 
-  // ---------- Generic script loader, HLS, Vimeo ----------
-  const scriptCbs = {};
-  function loadScript(src, cb, onerr) {
-    if (scriptCbs[src] === true) return cb();
-    if (scriptCbs[src]) { scriptCbs[src].push(cb); return; }
-    scriptCbs[src] = [cb];
-    const s = document.createElement("script");
-    s.src = src;
-    s.onload = () => { const l = scriptCbs[src]; scriptCbs[src] = true; l.forEach(f => f()); };
-    s.onerror = () => { delete scriptCbs[src]; if (onerr) onerr(); };
-    document.head.appendChild(s);
-  }
-
-  const HLS_SRC = "https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js";
-  const VIMEO_SRC = "https://player.vimeo.com/api/player.js";
-  let hls = null;
-  let vm = null, vmReady = false, vmQueue = [], vmTime = 0, vmPaused = true, vmEnded = false, vmWanted = "";
-
-  function isHlsUrl(url) {
-    try { return /\.m3u8$/i.test(new URL(url).pathname); } catch { return false; }
-  }
-
-  function vimeoInfo(url) {
-    try {
-      const u = new URL(url);
-      const h = u.hostname.replace(/^www\./, "");
-      if (h !== "vimeo.com" && h !== "player.vimeo.com") return null;
-      const m = u.pathname.match(/(\d{5,})(?:\/([0-9a-f]+))?\/?$/i);
-      if (!m) return null;
-      return { id: m[1], h: m[2] || u.searchParams.get("h") || "" };
-    } catch { return null; }
-  }
-
-  function loadHls(url) {
-    // Safari / iOS play HLS natively
-    if (video.canPlayType("application/vnd.apple.mpegurl")) { video.src = url; video.load(); return; }
-    loadScript(HLS_SRC, () => {
-      if (currentSrc !== url) return;
-      if (!window.Hls || !Hls.isSupported()) return showError("roomError", "Этот браузер не поддерживает HLS-потоки.");
-      hls = new Hls();
-      hls.on(Hls.Events.ERROR, (_, d) => {
-        if (d && d.fatal) showError("roomError", "Не удалось загрузить поток. Возможно, сайт запрещает воспроизведение на других сайтах (CORS) или ссылка устарела.");
-      });
-      hls.loadSource(url);
-      hls.attachMedia(video);
-    }, () => showError("roomError", "Не удалось загрузить HLS-плеер."));
-  }
-
-  function loadVimeo(id, h) {
-    const key = id + ":" + h;
-    vmWanted = key; vmReady = false; vmQueue = []; vmTime = 0; vmPaused = true; vmEnded = false;
-    vimeoBox.innerHTML = "";
-    const el = document.createElement("div");
-    vimeoBox.appendChild(el);
-    loadScript(VIMEO_SRC, () => {
-      if (vmWanted !== key) return;
-      const opts = { id: Number(id), playsinline: true };
-      if (h) opts.h = h;
-      const p = new Vimeo.Player(el, opts);
-      vm = p;
-      p.on("play", d => { vmPaused = false; vmEnded = false; if (d) vmTime = d.seconds; sendPlayback(); });
-      p.on("pause", d => { vmPaused = true; if (d) vmTime = d.seconds; sendPlayback(); });
-      p.on("seeked", d => { if (d) vmTime = d.seconds; sendPlayback(); });
-      p.on("timeupdate", d => { if (d) vmTime = d.seconds; });
-      p.on("ended", () => { vmPaused = true; vmEnded = true; sendPlayback(); });
-      p.on("error", () => showError("roomError", "Это видео Vimeo нельзя воспроизвести во встроенном плеере."));
-      p.ready().then(() => {
-        if (vm !== p) return;
-        vmReady = true;
-        vmQueue.splice(0).forEach(f => f());
-      }).catch(() => showError("roomError", "Не удалось открыть видео Vimeo."));
-    }, () => showError("roomError", "Не удалось загрузить плеер Vimeo."));
-  }
-
-  function resetPlayers() {
-    video.pause();
-    if (hls) { try { hls.destroy(); } catch {} hls = null; }
-    video.removeAttribute("src");
-    video.load();
-    if (yt && ytReady) { try { yt.stopVideo(); } catch {} }
-    ytWanted = "";
-    if (vm) { try { vm.destroy(); } catch {} vm = null; }
-    vmWanted = ""; vmReady = false; vmQueue = [];
-    vimeoBox.innerHTML = "";
-    video.classList.add("hidden");
-    ytBox.classList.add("hidden");
-    vimeoBox.classList.add("hidden");
-  }
-
   // ---------- Unified player interface ----------
   function whenReady(fn) {
     if (mode === "yt") { ytReady ? fn() : ytQueue.push(fn); }
-    else if (mode === "vimeo") { vmReady ? fn() : vmQueue.push(fn); }
     else if (video.readyState >= 1) fn();
     else video.addEventListener("loadedmetadata", fn, { once: true });
   }
   function getTime() {
     if (mode === "yt") return ytReady && yt.getCurrentTime ? (yt.getCurrentTime() || 0) : 0;
-    if (mode === "vimeo") return vmTime;
     return Number(video.currentTime) || 0;
   }
   function isPaused() {
@@ -302,33 +208,26 @@
       const st = ytReady && yt.getPlayerState ? yt.getPlayerState() : -1;
       return !(st === 1 || st === 3);
     }
-    if (mode === "vimeo") return vmPaused;
     return video.paused;
   }
   function seek(t) {
     if (mode === "yt") { try { yt.seekTo(t, true); } catch {} }
-    else if (mode === "vimeo") { vmTime = t; try { vm.setCurrentTime(t).catch(() => {}); } catch {} }
     else { try { video.currentTime = t; } catch {} }
   }
   function play() {
     if (mode === "yt") { try { yt.playVideo(); } catch {} return; }
-    if (mode === "vimeo") {
-      try { vm.play().catch(() => showError("roomError", "Нажми Play на этом устройстве, чтобы разрешить воспроизведение.")); } catch {}
-      return;
-    }
     const p = video.play();
     if (p && p.catch) p.catch(() => showError("roomError", "\u041d\u0430\u0436\u043c\u0438 Play \u043d\u0430 \u044d\u0442\u043e\u043c \u0443\u0441\u0442\u0440\u043e\u0439\u0441\u0442\u0432\u0435, \u0447\u0442\u043e\u0431\u044b \u0440\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u044c \u0432\u043e\u0441\u043f\u0440\u043e\u0438\u0437\u0432\u0435\u0434\u0435\u043d\u0438\u0435."));
   }
   function pause() {
     if (mode === "yt") { try { yt.pauseVideo(); } catch {} }
-    else if (mode === "vimeo") { try { vm.pause().catch(() => {}); } catch {} }
     else video.pause();
   }
 
   function applyPlayback(time, paused, hardSeek) {
     roomPaused = paused;
     whenReady(() => {
-      markRemote(mode !== "html5" ? 1000 : 350);
+      markRemote(mode === "yt" ? 1000 : 350);
       if (hardSeek || Math.abs(getTime() - time) > 0.8) seek(time);
       paused ? pause() : play();
     });
@@ -336,23 +235,21 @@
 
   function loadSource(url) {
     currentSrc = url;
-    showError("roomError", "");
-    resetPlayers();
     const id = ytId(url);
-    const vim = id ? null : vimeoInfo(url);
     if (id) {
       mode = "yt";
+      video.pause(); video.removeAttribute("src"); video.load();
+      video.classList.add("hidden");
       ytBox.classList.remove("hidden");
       loadYoutube(id);
-    } else if (vim) {
-      mode = "vimeo";
-      vimeoBox.classList.remove("hidden");
-      loadVimeo(vim.id, vim.h);
     } else {
       mode = "html5";
+      if (yt && ytReady) { try { yt.stopVideo(); } catch {} }
+      ytWanted = "";
+      ytBox.classList.add("hidden");
       video.classList.remove("hidden");
-      if (isHlsUrl(url)) loadHls(url);
-      else { video.src = url; video.load(); }
+      video.src = url;
+      video.load();
     }
   }
 
@@ -392,4 +289,88 @@
       return showError("roomError", "\u0412\u0441\u0442\u0430\u0432\u044c \u043a\u043e\u0440\u0440\u0435\u043a\u0442\u043d\u0443\u044e \u0441\u0441\u044b\u043b\u043a\u0443 http:// \u0438\u043b\u0438 https://");
     }
     showError("roomError", "");
-    socket.emit("set-v
+    socket.emit("set-video", url.trim());
+  }
+  $("loadVideoBtn").addEventListener("click", () => setVideo($("videoUrl").value));
+  $("videoUrl").addEventListener("keydown", e => { if (e.key === "Enter") setVideo($("videoUrl").value); });
+
+  function applyState(state) {
+    if (!state || !state.videoUrl) return;
+    if (state.videoUrl !== currentSrc) {
+      $("videoUrl").value = state.videoUrl;
+      loadSource(state.videoUrl);
+    }
+    applyPlayback(Number(state.currentTime) || 0, !!state.paused, true);
+  }
+
+  socket.on("connect", () => { if (room) socket.emit("join-room", { room, token: hostToken }); });
+  socket.on("role", d => {
+    isHost = !!(d && d.host);
+    $("roleNote").textContent = isHost
+      ? "\u0412\u044b \u0441\u043e\u0437\u0434\u0430\u0442\u0435\u043b\u044c \u043a\u043e\u043c\u043d\u0430\u0442\u044b: \u0442\u043e\u043b\u044c\u043a\u043e \u0432\u044b \u043c\u043e\u0436\u0435\u0442\u0435 \u0441\u0442\u0430\u0432\u0438\u0442\u044c \u0432\u0438\u0434\u0435\u043e \u043d\u0430 \u043f\u0430\u0443\u0437\u0443."
+      : "\u0421\u0442\u0430\u0432\u0438\u0442\u044c \u043d\u0430 \u043f\u0430\u0443\u0437\u0443 \u043c\u043e\u0436\u0435\u0442 \u0442\u043e\u043b\u044c\u043a\u043e \u0441\u043e\u0437\u0434\u0430\u0442\u0435\u043b\u044c \u043a\u043e\u043c\u043d\u0430\u0442\u044b.";
+  });
+  socket.on("room-state", applyState);
+  socket.on("video-changed", state => { applyState(state); showError("roomError", ""); });
+  socket.on("room-users", count => {
+    $("userCount").textContent = count + (count === 1 ? " \u0443\u0447\u0430\u0441\u0442\u043d\u0438\u043a" : " \u0443\u0447\u0430\u0441\u0442\u043d\u0438\u043a\u0430");
+  });
+  socket.on("playback", state => {
+    if (state.sender === socket.id || isRemote()) return;
+    applyPlayback(Number(state.currentTime) || 0, !!state.paused, false);
+  });
+
+  function isEnded() {
+    if (mode === "yt") return !!(ytReady && yt.getPlayerState && yt.getPlayerState() === 0);
+    return video.ended;
+  }
+
+  function sendPlayback() {
+    if (!room || !currentSrc) return;
+    const paused = isPaused();
+    // a guest tried to pause while the room is playing: resume, do not broadcast.
+    // This check runs BEFORE the isRemote() echo filter, otherwise a quick second
+    // pause inside the echo window would slip through.
+    if (!isHost && paused && !roomPaused && !isEnded()) {
+      markRemote(mode === "yt" ? 1000 : 350);
+      play();
+      showError("roomError", "\u0421\u0442\u0430\u0432\u0438\u0442\u044c \u043d\u0430 \u043f\u0430\u0443\u0437\u0443 \u043c\u043e\u0436\u0435\u0442 \u0442\u043e\u043b\u044c\u043a\u043e \u0441\u043e\u0437\u0434\u0430\u0442\u0435\u043b\u044c \u043a\u043e\u043c\u043d\u0430\u0442\u044b.");
+        setTimeout(() => showError("roomError", ""), 3000);
+      return;
+    }
+    if (isRemote()) return;
+    if (!isHost && paused) return;
+    roomPaused = paused;
+    socket.emit("playback", { currentTime: getTime(), paused });
+  }
+  video.addEventListener("play", () => { if (mode === "html5") sendPlayback(); });
+  video.addEventListener("pause", () => { if (mode === "html5") sendPlayback(); });
+  video.addEventListener("seeked", () => { if (mode === "html5") sendPlayback(); });
+
+  $("copyBtn").addEventListener("click", async () => {
+    const invite = location.href;
+    try { await navigator.clipboard.writeText(invite); $("copyBtn").textContent = "\u0421\u0441\u044b\u043b\u043a\u0430 \u0441\u043a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u0430 \u2713"; }
+    catch { prompt("\u0421\u043a\u043e\u043f\u0438\u0440\u0443\u0439 \u0441\u0441\u044b\u043b\u043a\u0443:", invite); }
+  });
+  $("leaveBtn").addEventListener("click", () => {
+    room = "";
+    currentSrc = "";
+    mode = "html5";
+    ytWanted = "";
+    if (yt && ytReady) { try { yt.stopVideo(); } catch {} }
+    ytBox.classList.add("hidden");
+    video.classList.remove("hidden");
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+    roomPanel.classList.add("hidden");
+    joinPanel.classList.remove("hidden");
+    history.replaceState(null, "", location.pathname);
+  });
+
+  const initialRoom = decodeURIComponent(location.hash.slice(1));
+  if (initialRoom) { $("roomInput").value = initialRoom; enterRoom(initialRoom); }
+})();
+</script>
+</body>
+</html>
