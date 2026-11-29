@@ -10,9 +10,10 @@ const io = new Server(server);
 app.use(express.static(path.join(__dirname, "public")));
 
 const rooms = new Map();
+const hosts = new Map(); // room -> host token (never sent to clients)
 
 io.on("connection", (socket) => {
-  socket.on("join-room", ({ room, videoUrl }) => {
+  socket.on("join-room", ({ room, videoUrl, token } = {}) => {
     if (!room || typeof room !== "string" || room.length > 40) return;
     socket.join(room);
     socket.data.room = room;
@@ -28,6 +29,15 @@ io.on("connection", (socket) => {
 
     const state = rooms.get(room);
     if (videoUrl && !state.videoUrl) state.videoUrl = videoUrl;
+    // the first client to join a room claims it as host with its secret token
+    if (typeof token === "string" && token.length >= 8 && token.length <= 100) {
+      if (!hosts.has(room)) hosts.set(room, token);
+      socket.data.isHost = hosts.get(room) === token;
+    } else {
+      socket.data.isHost = false;
+    }
+    socket.emit("role", { host: socket.data.isHost });
+
     socket.emit("room-state", state);
     socket.to(room).emit("room-users", io.sockets.adapter.rooms.get(room)?.size || 1);
     socket.emit("room-users", io.sockets.adapter.rooms.get(room)?.size || 1);
@@ -36,6 +46,9 @@ io.on("connection", (socket) => {
   socket.on("playback", (payload) => {
     const room = socket.data.room;
     if (!room || !rooms.has(room)) return;
+    if (!payload || typeof payload !== "object") return;
+    // only the host may pause
+    if (!socket.data.isHost && Boolean(payload.paused)) return;
     const state = rooms.get(room);
     state.currentTime = Math.max(0, Number(payload.currentTime) || 0);
     state.paused = Boolean(payload.paused);
