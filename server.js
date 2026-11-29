@@ -59,8 +59,13 @@ io.on("connection", (socket) => {
   socket.on("set-video", (url) => {
     const room = socket.data.room;
     if (!room || !rooms.has(room) || typeof url !== "string") return;
+    url = url.trim();
+    if (url.length > 2000) return;
+    try {
+      if (!["http:", "https:"].includes(new URL(url).protocol)) return;
+    } catch { return; }
     const state = rooms.get(room);
-    state.videoUrl = url.trim();
+    state.videoUrl = url;
     state.currentTime = 0;
     state.paused = true;
     state.updatedAt = Date.now();
