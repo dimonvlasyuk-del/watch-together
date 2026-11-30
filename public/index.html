@@ -1,196 +1,75 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#090a12">
 <title>Watch Together</title>
 <style>
-:root {
-  --bg:#090a12;
-  --card:#141622;
-  --border:#292d40;
-  --purple:#8065ff;
-  --text:#f5f4ff;
-  --muted:#9699ad;
-}
-* {box-sizing:border-box}
-body {
-  margin:0;
-  background:radial-gradient(ellipse at top,#1b1740 0%,var(--bg) 48%);
-  color:var(--text);
-  font-family:Arial, sans-serif;
-  min-height:100vh;
-}
-button,input {font:inherit}
-button {cursor:pointer}
-.container {max-width:1050px;margin:auto;padding:24px 16px 50px}
-header {
-  display:flex;align-items:center;justify-content:space-between;
-  margin-bottom:30px;gap:12px;
-}
-.logo {font-size:25px;font-weight:800;letter-spacing:-1px}
-.logo span {color:var(--purple)}
-.online {
-  color:#a9f5c5;font-size:12px;
-  background:#153024;padding:8px 12px;border-radius:30px;
-}
-.hero {margin-bottom:24px}
-.hero h1 {font-size:clamp(28px,6vw,43px);margin:0 0 9px}
-.hero p {color:var(--muted);margin:0;line-height:1.5}
-.card {
-  background:rgba(20,22,34,.94);
-  border:1px solid var(--border);
-  border-radius:19px;
-  padding:20px;
-  margin-bottom:17px;
-  box-shadow:0 15px 50px #0003;
-}
-.hidden {display:none!important}
-.label {
-  display:block;color:var(--muted);
-  font-size:13px;margin-bottom:8px;
-}
-input {
-  width:100%;min-width:0;
-  color:white;background:#0d0f19;
-  border:1px solid #34384d;border-radius:12px;
-  padding:14px;outline:none;
-}
-input:focus {border-color:var(--purple)}
-button {
-  border:0;border-radius:12px;padding:14px 18px;
-  color:white;background:var(--purple);
-  font-weight:700;
-}
-button:active {transform:scale(.98)}
-button.secondary {background:#292d40}
-button.ghost {background:transparent;border:1px solid var(--border)}
-.row {display:flex;gap:10px;align-items:end}
-.row > div {flex:1;min-width:0}
-.hint {color:var(--muted);font-size:12px;line-height:1.5;margin-top:9px}
-.error {color:#ff929d;font-size:13px;margin-top:10px}
-.room-head {
-  display:flex;align-items:center;justify-content:space-between;
-  flex-wrap:wrap;gap:12px;margin-bottom:18px;
-}
-.room-code {font-size:18px;font-weight:800;color:#b9aaff}
-.users {font-size:13px;color:#a9f5c5}
-.video-box {
-  background:#000;border:1px solid var(--border);
-  border-radius:16px;overflow:hidden;margin-top:17px;
-  aspect-ratio:16/9;position:relative;
-}
-video {width:100%;height:100%;display:block;background:#000}
-#youtubePlayer {width:100%;height:100%}
-#youtubePlayer iframe {width:100%;height:100%}
-.empty {
-  position:absolute;inset:0;display:flex;
-  align-items:center;justify-content:center;
-  flex-direction:column;gap:12px;
-  color:#85889d;text-align:center;padding:20px;
-}
-.empty .play-icon {font-size:48px;color:var(--purple)}
-.actions {display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
-.actions button {flex:1}
-.section-title {font-weight:700;margin:0 0 14px}
-.tabs {display:flex;gap:8px;margin-bottom:14px}
-.tab {
-  flex:1;background:#242738;color:#aaaec2;
-  border:1px solid transparent;
-}
-.tab.active {background:#30275b;color:white;border-color:#7962e8}
-footer {text-align:center;color:#666b80;font-size:12px;margin-top:30px}
-@media(max-width:600px) {
-  .container {padding:18px 12px 35px}
-  .card {padding:15px;border-radius:16px}
-  .row {flex-direction:column;align-items:stretch}
-  .row button {width:100%}
-  .logo {font-size:22px}
-  .actions button {min-width:100%}
-}
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0c0b14;color:#f7f5ff;font-family:Arial,sans-serif;min-height:100vh;padding:22px}
+.wrap{max-width:850px;margin:0 auto}
+header{text-align:center;margin:18px 0 25px}
+h1{font-size:30px;margin:0 0 8px}
+.sub{color:#aaa5bd}
+.panel{background:#171522;border:1px solid #302b43;border-radius:18px;padding:18px;margin-bottom:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+input,button{font:inherit;border-radius:11px;padding:13px;border:1px solid #39334f}
+input{background:#0f0e18;color:white;min-width:0;flex:1}
+button{background:#7957ed;color:white;border:0;font-weight:bold;cursor:pointer}
+button.secondary{background:#302b43}
+button:disabled{opacity:.5}
+#playerBox{width:100%;aspect-ratio:16/9;background:#050509;border-radius:14px;overflow:hidden;position:relative}
+#playerBox iframe,#mp4Player{width:100%;height:100%;border:0}
+#mp4Player{display:none;background:#000}
+#empty{position:absolute;inset:0;display:grid;place-items:center;color:#aaa5bd;text-align:center;padding:20px}
+.small{font-size:13px;color:#aaa5bd;margin-top:10px;line-height:1.5}
+.status{color:#c3b6ff;margin-top:10px;min-height:18px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{flex:1}
+.tabs button.active{background:#9a7cff}
+#roomInfo{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#c3b6ff}
+@media(max-width:520px){body{padding:12px}h1{font-size:25px}.panel{padding:14px}}
 </style>
 </head>
 <body>
-<div class="container">
+<div class="wrap">
+<header><h1>Watch Together</h1><div class="sub">Смотри видео вместе, синхронно</div></header>
 
-<header>
-  <div class="logo">WATCH<span>TOGETHER</span></div>
-  <div class="online">● Онлайн-просмотр</div>
-</header>
-
-<div class="hero">
-  <h1>Смотрите вместе.</h1>
-  <p>Создай комнату, пригласи друзей и смотрите видео синхронно.</p>
-</div>
-
-<section class="card" id="joinPanel">
-  <h3 class="section-title">Начать просмотр</h3>
-  <label class="label" for="roomInput">Код комнаты</label>
+<section class="panel">
   <div class="row">
-    <div>
-      <input id="roomInput" placeholder="Например, movie-night" maxlength="40">
-    </div>
+    <input id="roomInput" placeholder="Код комнаты">
     <button id="joinBtn">Войти</button>
+    <button id="createBtn" class="secondary">Создать комнату</button>
   </div>
-  <div style="margin-top:13px">
-    <button id="createBtn" class="secondary" style="width:100%">
-      ＋ Создать новую комнату
-    </button>
-  </div>
-  <div class="error" id="joinError"></div>
+  <div id="roomInfo" style="margin-top:13px"><span id="roomLabel">Комната не выбрана</span><span id="usersLabel">Участников: 0</span></div>
+  <div class="small">Создай комнату и отправь другу ссылку-приглашение. Оба должны находиться в одной комнате.</div>
 </section>
 
-<section class="card hidden" id="roomPanel">
-  <div class="room-head">
-    <div>
-      <div class="label">ТВОЯ КОМНАТА</div>
-      <div class="room-code" id="roomName">—</div>
-    </div>
-    <div class="users" id="userCount">Подключение...</div>
-  </div>
-
-  <h3 class="section-title">Добавить видео</h3>
+<section class="panel">
   <div class="tabs">
-    <button class="tab active" id="youtubeTab">YouTube</button>
-    <button class="tab" id="mp4Tab">MP4</button>
+    <button id="ytTab" class="active">YouTube</button>
+    <button id="mp4Tab" class="secondary">MP4</button>
   </div>
-
-  <label class="label" for="videoUrl" id="urlLabel">Ссылка на YouTube</label>
   <div class="row">
-    <div>
-      <input id="videoUrl" placeholder="https://youtu.be/..." inputmode="url">
-    </div>
+    <input id="videoUrl" placeholder="Вставь ссылку на YouTube">
     <button id="loadBtn">Загрузить</button>
   </div>
-  <div class="hint" id="urlHint">
-    Подойдут ссылки youtube.com/watch?v=... и youtu.be/...
-  </div>
-
-  <div class="video-box">
-    <div class="empty" id="emptyState">
-      <div class="play-icon">▶</div>
-      <div>Здесь будет ваше видео</div>
-      <div class="hint">Вставь ссылку выше и нажми «Загрузить»</div>
-    </div>
-    <video id="video" class="hidden" controls playsinline preload="metadata"></video>
-    <div id="youtubePlayer" class="hidden"></div>
-  </div>
-
-  <div class="error" id="roomError"></div>
-
-  <div class="actions">
-    <button id="copyBtn">Пригласить друзей ↗</button>
-    <button id="leaveBtn" class="secondary">Выйти</button>
-  </div>
-  <div class="hint">
-    Запуск, пауза и перемотка передаются другим участникам.
-    На телефоне браузер может попросить каждого участника нажать Play самостоятельно.
-  </div>
+  <div class="small">Поддерживаются ссылки YouTube и прямые ссылки на MP4. Некоторые ролики YouTube запрещают воспроизведение на сторонних сайтах.</div>
+  <div id="status" class="status">Сначала войди в комнату.</div>
 </section>
 
-<footer>WATCH TOGETHER · Смотрите вместе, где бы вы ни были</footer>
+<section class="panel">
+  <div id="playerBox">
+    <div id="empty">Здесь появится видео после загрузки ссылки</div>
+    <div id="youtubePlayer"></div>
+    <video id="mp4Player" controls playsinline></video>
+  </div>
+  <div class="row" style="margin-top:13px">
+    <button id="copyBtn" class="secondary">Скопировать приглашение</button>
+    <button id="leaveBtn" class="secondary">Выйти из комнаты</button>
+  </div>
+</section>
 </div>
 
 <script src="/socket.io/socket.io.js"></script>
@@ -198,404 +77,231 @@ footer {text-align:center;color:#666b80;font-size:12px;margin-top:30px}
 (() => {
   const $ = id => document.getElementById(id);
   const socket = io();
-
-  const video = $("video");
-  const ytBox = $("youtubePlayer");
-
   let room = "";
-  let joined = false;
   let mode = "youtube";
-  let currentType = "";
-  let currentUrl = "";
-  let ytPlayer = null;
+  let yt = null;
   let ytReady = false;
+  let apiLoading = false;
+  let currentUrl = "";
   let applyingRemote = false;
-  let poller = null;
+  let syncTimer = null;
 
-  function error(id, text) {
-    $(id).textContent = text || "";
+  function status(message) { $("status").textContent = message; }
+  function roomCode() {
+    return Math.random().toString(36).slice(2, 8).toUpperCase();
   }
-
-  function randomRoom() {
-    return "room-" + Math.random().toString(36).slice(2,8);
-  }
-
-  function enterRoom(code) {
-    code = code.trim();
-    if (!code) {
-      error("joinError","Введи код комнаты.");
-      return;
-    }
-    if (!/^[a-zA-Z0-9_-]{1,40}$/.test(code)) {
-      error("joinError","Используй буквы, цифры, дефис или подчёркивание.");
-      return;
-    }
-
+  function joinRoom(code) {
+    code = String(code || "").trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0,40);
+    if (!code) { status("Введи код комнаты."); return; }
     room = code;
-    $("roomName").textContent = code;
-    $("joinPanel").classList.add("hidden");
-    $("roomPanel").classList.remove("hidden");
-    error("joinError","");
-    history.replaceState(null,"","#"+encodeURIComponent(code));
-
-    if (socket.connected) joinServer();
-  }
-
-  function joinServer() {
-    if (!room || joined) return;
-    joined = true;
-    socket.emit("join-room",{room});
-  }
-
-  $("createBtn").onclick = () => {
-    const code = randomRoom();
     $("roomInput").value = code;
-    enterRoom(code);
-  };
-
-  $("joinBtn").onclick = () => enterRoom($("roomInput").value);
-
-  $("roomInput").onkeydown = e => {
-    if (e.key === "Enter") enterRoom($("roomInput").value);
-  };
-
-  $("youtubeTab").onclick = () => setMode("youtube");
-  $("mp4Tab").onclick = () => setMode("mp4");
-
-  function setMode(value) {
-    mode = value;
-    $("youtubeTab").classList.toggle("active",value==="youtube");
-    $("mp4Tab").classList.toggle("active",value==="mp4");
-
-    if (value === "youtube") {
-      $("urlLabel").textContent = "Ссылка на YouTube";
-      $("videoUrl").placeholder = "https://youtu.be/...";
-      $("urlHint").textContent = "Подойдут youtube.com/watch?v=... и youtu.be/...";
-    } else {
-      $("urlLabel").textContent = "Прямая ссылка на MP4";
-      $("videoUrl").placeholder = "https://example.com/video.mp4";
-      $("urlHint").textContent = "Нужна именно прямая ссылка на видеофайл.";
-    }
+    $("roomLabel").textContent = "Комната: " + code;
+    socket.emit("join-room", { room: code });
+    const u = new URL(location.href);
+    u.searchParams.set("room", code);
+    history.replaceState({}, "", u);
+    status("Подключаемся к комнате…");
   }
+  $("createBtn").onclick = () => {
+    const code = roomCode();
+    joinRoom(code);
+  };
+  $("joinBtn").onclick = () => joinRoom($("roomInput").value);
+  $("roomInput").addEventListener("keydown", e => { if(e.key==="Enter") joinRoom($("roomInput").value); });
 
-  function getYouTubeId(value) {
+  $("ytTab").onclick = () => {
+    mode = "youtube";
+    $("ytTab").className = "active";
+    $("mp4Tab").className = "secondary";
+    $("videoUrl").placeholder = "Вставь ссылку на YouTube";
+  };
+  $("mp4Tab").onclick = () => {
+    mode = "mp4";
+    $("mp4Tab").className = "active";
+    $("ytTab").className = "secondary";
+    $("videoUrl").placeholder = "Вставь прямую ссылку на MP4";
+  };
+
+  function youtubeId(url) {
     try {
-      const u = new URL(value);
-      let id = "";
-
-      if (u.hostname === "youtu.be") {
-        id = u.pathname.split("/").filter(Boolean)[0] || "";
-      } else if (
-        u.hostname === "youtube.com" ||
-        u.hostname.endsWith(".youtube.com") ||
-        u.hostname === "youtube-nocookie.com"
-      ) {
-        if (u.pathname === "/watch") {
-          id = u.searchParams.get("v") || "";
-        } else if (/^\/(embed|shorts|live)\//.test(u.pathname)) {
-          id = u.pathname.split("/")[2] || "";
-        }
+      const u = new URL(url);
+      if (u.hostname.includes("youtu.be")) return u.pathname.split("/").filter(Boolean)[0] || "";
+      if (u.hostname.includes("youtube.com") || u.hostname.includes("youtube-nocookie.com")) {
+        if (u.searchParams.get("v")) return u.searchParams.get("v");
+        const p = u.pathname.split("/").filter(Boolean);
+        const i = p.findIndex(x => ["embed","shorts","live"].includes(x));
+        if (i >= 0) return p[i+1] || "";
       }
-
-      return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : "";
-    } catch {
-      return "";
-    }
-  }
-
-  function stopPoller() {
-    if (poller) clearInterval(poller);
-    poller = null;
+    } catch(e) {}
+    return "";
   }
 
   function loadYouTubeApi(callback) {
-    if (window.YT && window.YT.Player) {
-      callback();
-      return;
-    }
-
+    if (window.YT && window.YT.Player) { callback(); return; }
     window.onYouTubeIframeAPIReady = callback;
-
-    if (!document.getElementById("yt-api")) {
-      const script = document.createElement("script");
-      script.id = "yt-api";
-      script.src = "https://www.youtube.com/iframe_api";
-      document.head.appendChild(script);
+    if (!apiLoading) {
+      apiLoading = true;
+      const s = document.createElement("script");
+      s.src = "https://www.youtube.com/iframe_api";
+      document.head.appendChild(s);
     }
   }
 
-  function startYouTube(id) {
-    currentType = "youtube";
-    video.pause();
-    video.classList.add("hidden");
-    ytBox.classList.remove("hidden");
-    $("emptyState").classList.add("hidden");
-    stopPoller();
-
-    if (!ytPlayer) {
-      ytPlayer = new YT.Player("youtubePlayer", {
-        videoId:id,
-        playerVars:{
-          playsinline:1,
-          rel:0,
-          enablejsapi:1,
-          origin:location.origin
-        },
-        events:{
-          onReady:() => {
-            ytReady = true;
-          },
-          onStateChange:event => {
-            if (!applyingRemote) {
-              if (
-                event.data === YT.PlayerState.PLAYING ||
-                event.data === YT.PlayerState.PAUSED ||
-                event.data === YT.PlayerState.ENDED
-              ) sendPlayback();
-            }
-
-            if (event.data === YT.PlayerState.PLAYING) {
-              if (!poller) {
-                poller = setInterval(() => {
-                  if (!applyingRemote) sendPlayback();
-                },2000);
+  function showYouTube(id, startAt=0, autoplay=false) {
+    $("empty").style.display = "none";
+    $("mp4Player").style.display = "none";
+    $("youtubePlayer").style.display = "block";
+    loadYouTubeApi(() => {
+      if (!yt) {
+        yt = new YT.Player("youtubePlayer", {
+          width:"100%", height:"100%", videoId:id,
+          playerVars:{playsinline:1, rel:0, origin:location.origin, start:Math.floor(startAt)},
+          events:{
+            onReady: () => {
+              ytReady = true;
+              if (autoplay) yt.playVideo();
+              startSyncTimer();
+            },
+            onStateChange: event => {
+              if (applyingRemote) return;
+              if (event.data === YT.PlayerState.PLAYING || event.data === YT.PlayerState.PAUSED) {
+                sendPlayback(event.data === YT.PlayerState.PAUSED);
               }
-            } else {
-              stopPoller();
-            }
-          },
-          onError:() => {
-            error("roomError","Этот ролик нельзя воспроизвести во встроенном плеере YouTube.");
+            },
+            onError: () => status("YouTube не разрешает встроенное воспроизведение этого ролика.")
           }
-        }
-      });
-    } else {
-      ytPlayer.loadVideoById(id);
-    }
-  }
-
-  function getTime() {
-    if (currentType === "youtube" && ytReady) {
-      return ytPlayer.getCurrentTime() || 0;
-    }
-    if (currentType === "mp4") return video.currentTime || 0;
-    return 0;
-  }
-
-  function isPaused() {
-    if (currentType === "youtube" && ytReady) {
-      return ytPlayer.getPlayerState() !== YT.PlayerState.PLAYING;
-    }
-    return currentType === "mp4" ? video.paused : true;
-  }
-
-  function sendPlayback() {
-    if (!room || applyingRemote || !currentType) return;
-    socket.emit("playback",{
-      currentTime:getTime(),
-      paused:isPaused()
+        });
+      } else {
+        yt.loadVideoById({videoId:id, startSeconds:Math.floor(startAt)});
+        if (!autoplay) yt.pauseVideo();
+      }
     });
   }
 
-  function displayVideo(url) {
+  function displayVideo(url, startAt=0, autoplay=false) {
     currentUrl = url;
-    $("videoUrl").value = url;
-    error("roomError","");
-
-    const id = getYouTubeId(url);
-
+    const id = youtubeId(url);
     if (id) {
-      loadYouTubeApi(() => startYouTube(id));
-      return;
-    }
-
-    currentType = "mp4";
-    stopPoller();
-
-    if (ytPlayer && ytReady) ytPlayer.stopVideo();
-
-    ytBox.classList.add("hidden");
-    video.classList.remove("hidden");
-    $("emptyState").classList.add("hidden");
-
-    if (video.src !== url) {
-      video.src = url;
-      video.load();
+      showYouTube(id, startAt, autoplay);
+      status("Видео YouTube загружено.");
+    } else {
+      $("youtubePlayer").style.display = "none";
+      if (yt && yt.pauseVideo) yt.pauseVideo();
+      const v = $("mp4Player");
+      v.style.display = "block";
+      $("empty").style.display = "none";
+      v.src = url;
+      v.currentTime = Math.max(0, startAt || 0);
+      if (autoplay) v.play().catch(() => status("Нажми Play на плеере — браузер блокирует автозапуск."));
+      status("Видео MP4 загружено.");
     }
   }
 
-function loadVideo(url) {
-  url = url.trim();
-
-  if (!url) {
-    error("roomError", "Сначала вставь ссылку.");
-    return;
-  }
-
-  let parsed;
-  try {
-    parsed = new URL(url);
-    if (!["http:", "https:"].includes(parsed.protocol)) throw Error();
-  } catch {
-    error("roomError", "Некорректная ссылка.");
-    return;
-  }
-
-  if (mode === "youtube" && !getYouTubeId(url)) {
-    error("roomError", "Проверь ссылку YouTube.");
-    return;
-  }
-
-  if (mode === "mp4" && getYouTubeId(url)) {
-    error("roomError", "Переключись на вкладку YouTube.");
-    return;
-  }
-
-  // Сразу запускаем отображение видео на этом устройстве
-  displayVideo(url);
-
-  // Отправляем ссылку остальным участникам комнаты
-  if (room && socket.connected) {
+  $("loadBtn").onclick = () => {
+    const url = $("videoUrl").value.trim();
+    if (!url) { status("Сначала вставь ссылку."); return; }
+    if (!room) { status("Сначала создай комнату или войди в неё."); return; }
+    if (mode === "youtube" && !youtubeId(url)) { status("Это не распознанная ссылка YouTube."); return; }
+    if (mode === "mp4" && youtubeId(url)) { status("Для этой ссылки выбери вкладку YouTube."); return; }
+    displayVideo(url, 0, false);
     socket.emit("set-video", url);
+  };
+  $("videoUrl").addEventListener("keydown", e => { if(e.key==="Enter") $("loadBtn").click(); });
+
+  function localTime() {
+    if (currentUrl && youtubeId(currentUrl) && yt && ytReady) return yt.getCurrentTime() || 0;
+    return $("mp4Player").currentTime || 0;
   }
-}
-
-$("loadBtn").onclick = () => {
-  loadVideo($("videoUrl").value);
-};
-
-$("videoUrl").onkeydown = e => {
-  if (e.key === "Enter") {
-    loadVideo($("videoUrl").value);
+  function sendPlayback(paused) {
+    if (!room || applyingRemote || !currentUrl) return;
+    socket.emit("playback", { currentTime: localTime(), paused });
   }
-};
-  
-  
+  function startSyncTimer() {
+    if (syncTimer) clearInterval(syncTimer);
+    syncTimer = setInterval(() => {
+      if (!currentUrl || !room || applyingRemote) return;
+      const paused = youtubeId(currentUrl) && yt && ytReady
+        ? yt.getPlayerState() !== 1
+        : $("mp4Player").paused;
+      if (!paused) sendPlayback(false);
+    }, 2500);
+  }
 
-  function applyPlayback(state) {
-    if (!state || !currentType) return;
+  $("mp4Player").addEventListener("play", () => sendPlayback(false));
+  $("mp4Player").addEventListener("pause", () => sendPlayback(true));
+  $("mp4Player").addEventListener("seeked", () => sendPlayback(!$("mp4Player").paused));
 
-    const time = Number(state.currentTime) || 0;
+  function applyPlayback(data) {
+    if (!currentUrl || !data) return;
     applyingRemote = true;
-
-    if (currentType === "youtube" && ytReady) {
-      if (Math.abs(ytPlayer.getCurrentTime()-time)>1.3) {
-        ytPlayer.seekTo(time,true);
-      }
-      if (state.paused) ytPlayer.pauseVideo();
-      else ytPlayer.playVideo();
-    }
-
-    if (currentType === "mp4") {
-      if (video.readyState >= 1 &&
-          Math.abs(video.currentTime-time)>1) {
-        try { video.currentTime = time; } catch {}
-      }
-
-      if (state.paused) {
-        video.pause();
-      } else {
-        const promise = video.play();
-        if (promise && promise.catch) {
-          promise.catch(() => error("roomError","Нажми Play на своём устройстве."));
-        }
+    const t = Math.max(0, Number(data.currentTime) || 0);
+    if (youtubeId(currentUrl) && yt && ytReady) {
+      const now = yt.getCurrentTime() || 0;
+      if (Math.abs(now - t) > 1.5) yt.seekTo(t, true);
+      if (data.paused) yt.pauseVideo(); else yt.playVideo();
+    } else {
+      const v = $("mp4Player");
+      if (v.src) {
+        if (Math.abs((v.currentTime || 0) - t) > 1.5) v.currentTime = t;
+        if (data.paused) v.pause(); else v.play().catch(() => status("Нажми Play на плеере — браузер блокирует автозапуск."));
       }
     }
-
-    setTimeout(() => applyingRemote=false,700);
+    setTimeout(() => { applyingRemote = false; }, 500);
   }
 
-  function applyState(state) {
-    if (!state || !state.videoUrl) return;
-
-    if (state.videoUrl !== currentUrl) {
-      displayVideo(state.videoUrl);
+  socket.on("connect", () => {
+    status("Соединение установлено.");
+    if (room) socket.emit("join-room", {room});
+  });
+  socket.on("disconnect", () => status("Соединение потеряно. Переподключаемся…"));
+  socket.on("room-error", msg => status(msg));
+  socket.on("room-state", state => {
+    $("usersLabel").textContent = "Участников: " + (state.users || 1);
+    if (state.videoUrl) {
+      displayVideo(state.videoUrl, state.currentTime || 0, !state.paused);
+      if (state.paused) setTimeout(() => applyPlayback(state), 800);
     }
-
-    const apply = () => applyPlayback(state);
-
-    if (currentType === "mp4") {
-      if (video.readyState >= 1) apply();
-      else video.addEventListener("loadedmetadata",apply,{once:true});
-    }
-
-    if (currentType === "youtube") {
-      const timer = setInterval(() => {
-        if (ytReady) {
-          clearInterval(timer);
-          apply();
-        }
-      },250);
-      setTimeout(() => clearInterval(timer),10000);
-    }
-  }
-
-  socket.on("connect",() => {
-    joined = false;
-    joinServer();
+    status("Ты в комнате " + room + ". Отправь другу ссылку-приглашение.");
   });
-
-  socket.on("disconnect",() => {
-    joined = false;
-    $("userCount").textContent = "Переподключение...";
+  socket.on("room-users", count => {
+    $("usersLabel").textContent = "Участников: " + count;
   });
-
-  socket.on("room-state",applyState);
-
-  socket.on("video-changed",state => {
-    applyState(state);
-    error("roomError","");
+  socket.on("video-changed", state => {
+    displayVideo(state.videoUrl, 0, false);
+    status("Другой участник загрузил видео.");
   });
-
-  socket.on("room-users",count => {
-    $("userCount").textContent = count + " в комнате";
-  });
-
-  socket.on("playback",state => {
-    if (state.sender === socket.id || applyingRemote) return;
-    applyPlayback(state);
-  });
-
-  video.addEventListener("play",sendPlayback);
-  video.addEventListener("pause",sendPlayback);
-  video.addEventListener("seeked",sendPlayback);
+  socket.on("playback", data => applyPlayback(data));
 
   $("copyBtn").onclick = async () => {
-    const link = location.href;
+    if (!room) { status("Сначала войди в комнату."); return; }
+    const link = location.origin + location.pathname + "?room=" + encodeURIComponent(room);
     try {
       await navigator.clipboard.writeText(link);
-      $("copyBtn").textContent = "Ссылка скопирована ✓";
-    } catch {
-      prompt("Скопируй ссылку:",link);
+      status("Ссылка на комнату скопирована.");
+    } catch(e) {
+      prompt("Скопируй ссылку:", link);
     }
   };
-
   $("leaveBtn").onclick = () => {
     room = "";
-    joined = false;
-    currentType = "";
     currentUrl = "";
-    stopPoller();
-
-    video.pause();
-    video.removeAttribute("src");
-    video.load();
-
-    if (ytPlayer && ytReady) ytPlayer.stopVideo();
-
-    video.classList.add("hidden");
-    ytBox.classList.add("hidden");
-    $("emptyState").classList.remove("hidden");
-
-    $("roomPanel").classList.add("hidden");
-    $("joinPanel").classList.remove("hidden");
-    history.replaceState(null,"",location.pathname);
+    socket.disconnect();
+    socket.connect();
+    $("roomLabel").textContent = "Комната не выбрана";
+    $("usersLabel").textContent = "Участников: 0";
+    $("empty").style.display = "grid";
+    $("youtubePlayer").style.display = "none";
+    $("mp4Player").pause();
+    $("mp4Player").removeAttribute("src");
+    $("mp4Player").style.display = "none";
+    status("Ты вышел из комнаты.");
+    const u = new URL(location.href); u.searchParams.delete("room"); history.replaceState({}, "", u);
   };
 
-  const initialRoom = decodeURIComponent(location.hash.slice(1));
+  const initialRoom = new URLSearchParams(location.search).get("room");
   if (initialRoom) {
     $("roomInput").value = initialRoom;
-    enterRoom(initialRoom);
+    joinRoom(initialRoom);
   }
 })();
 </script>
