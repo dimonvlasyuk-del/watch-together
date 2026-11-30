@@ -424,41 +424,53 @@ footer {text-align:center;color:#666b80;font-size:12px;margin-top:30px}
     }
   }
 
-  function loadVideo(url) {
-    url = url.trim();
+function loadVideo(url) {
+  url = url.trim();
 
-    if (!url) {
-      error("roomError","Сначала вставь ссылку.");
-      return;
-    }
-
-    let parsed;
-    try {
-      parsed = new URL(url);
-      if (!["http:","https:"].includes(parsed.protocol)) throw Error();
-    } catch {
-      error("roomError","Некорректная ссылка.");
-      return;
-    }
-
-    if (mode === "youtube" && !getYouTubeId(url)) {
-      error("roomError","Не удалось распознать ссылку YouTube.");
-      return;
-    }
-
-    if (mode === "mp4" && getYouTubeId(url)) {
-      error("roomError","Переключись на вкладку YouTube.");
-      return;
-    }
-
-    socket.emit("set-video",url);
+  if (!url) {
+    error("roomError", "Сначала вставь ссылку.");
+    return;
   }
 
-  $("loadBtn").onclick = () => loadVideo($("videoUrl").value);
+  let parsed;
+  try {
+    parsed = new URL(url);
+    if (!["http:", "https:"].includes(parsed.protocol)) throw Error();
+  } catch {
+    error("roomError", "Некорректная ссылка.");
+    return;
+  }
 
-  $("videoUrl").onkeydown = e => {
-    if (e.key === "Enter") loadVideo($("videoUrl").value);
-  };
+  if (mode === "youtube" && !getYouTubeId(url)) {
+    error("roomError", "Проверь ссылку YouTube.");
+    return;
+  }
+
+  if (mode === "mp4" && getYouTubeId(url)) {
+    error("roomError", "Переключись на вкладку YouTube.");
+    return;
+  }
+
+  // Сразу запускаем отображение видео на этом устройстве
+  displayVideo(url);
+
+  // Отправляем ссылку остальным участникам комнаты
+  if (room && socket.connected) {
+    socket.emit("set-video", url);
+  }
+}
+
+$("loadBtn").onclick = () => {
+  loadVideo($("videoUrl").value);
+};
+
+$("videoUrl").onkeydown = e => {
+  if (e.key === "Enter") {
+    loadVideo($("videoUrl").value);
+  }
+};
+  
+  
 
   function applyPlayback(state) {
     if (!state || !currentType) return;
