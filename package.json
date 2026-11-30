@@ -1,10 +1,12 @@
 {
   "name": "watch-together",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Simple synchronized video rooms for phones and desktop",
+  "description": "Synchronized YouTube and MP4 rooms",
   "main": "server.js",
-  "scripts": { "start": "node server.js" },
+  "scripts": {
+    "start": "node server.js"
+  },
   "dependencies": {
     "express": "^4.21.2",
     "socket.io": "^4.8.1"
