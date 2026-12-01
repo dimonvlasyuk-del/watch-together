@@ -2,7 +2,7 @@
   "name": "watch-together",
   "version": "2.0.0",
   "private": true,
-  "description": "Synchronized YouTube and MP4 rooms",
+  "description": "Synchronized video rooms (max 3 users)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
