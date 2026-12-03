@@ -48,9 +48,11 @@ button.danger{background:#a13a4d}
 @keyframes fl{to{transform:translateY(-220px);opacity:0}}
 @media(max-width:520px){body{padding:12px}h1{font-size:25px}.panel{padding:14px}}
 </style>
+<script>addEventListener("error",function(e){var b=document.getElementById("err");if(!b)return;b.style.display="block";var t=e.target;b.textContent=t&&t.src?"Не загрузился файл: "+t.src:"Ошибка в коде: "+e.message+" (строка "+e.lineno+")"},true)</script>
 </head>
 <body>
 <div class="wrap">
+<div id="err" style="display:none;background:#a13a4d;color:#fff;padding:10px 12px;border-radius:10px;margin-bottom:12px;font-size:13px;word-break:break-all"></div>
 <header><h1>Watch Together</h1><div class="sub">Смотри видео вместе, синхронно</div></header>
 
 <section class="panel">
@@ -381,11 +383,4 @@ button.danger{background:#a13a4d}
   function addChat(html, cls) {
     const box = $("chatBox"), d = document.createElement("div");
     if (cls) d.className = cls; d.innerHTML = html; box.appendChild(d);
-    while (box.children.length > 100) box.firstChild.remove();
-    box.scrollTop = box.scrollHeight;
-  }
-  const sendChat = () => { const t = $("chatInput").value.trim(); if (t && room) { socket.emit("chat", t); $("chatInput").value = ""; } };
-  $("chatSend").onclick = sendChat;
-  $("chatInput").addEventListener("keydown", e => { if (e.key === "Enter") sendChat(); });
-  ["❤️", "😂", "😮", "👏", "🔥"].forEach(e => {
-    const b = document.createElement("button"); b.textConte
+    while (box.children.length > 100) box.firstChild.remove
