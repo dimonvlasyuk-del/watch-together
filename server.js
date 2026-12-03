@@ -6,19 +6,19 @@ const app = express();
 app.set("trust proxy", 1);
 app.disable("x-powered-by");
 const server = http.createServer(app);
-const io = new Server(server, { cors: { origin: "*" }, maxHttpBufferSize: 1e5 });
+const io = new Server(server, { cors: { origin: "*" }, maxHttpBufferSize: 1e5, pingInterval: 25000, pingTimeout: 60000 });
 app.use(express.static(path.join(__dirname, "public")));
 
 const MAX = 3;
 const AVATARS = [
-  { emoji: "🦊", name: "Лиса", color: "#f97316" }, { emoji: "🐼", name: "Панда", color: "#64748b" },
-  { emoji: "🐙", name: "Осьминог", color: "#a855f7" }, { emoji: "🦉", name: "Сова", color: "#b45309" },
-  { emoji: "🐸", name: "Лягушка", color: "#16a34a" }, { emoji: "🐳", name: "Кит", color: "#0ea5e9" },
-  { emoji: "🦄", name: "Единорог", color: "#ec4899" }, { emoji: "🐯", name: "Тигр", color: "#eab308" }
+  { emoji: "\ud83e\udd8a", name: "\u041b\u0438\u0441\u0430", color: "#f97316" }, { emoji: "\ud83d\udc3c", name: "\u041f\u0430\u043d\u0434\u0430", color: "#64748b" },
+  { emoji: "\ud83d\udc19", name: "\u041e\u0441\u044c\u043c\u0438\u043d\u043e\u0433", color: "#a855f7" }, { emoji: "\ud83e\udd89", name: "\u0421\u043e\u0432\u0430", color: "#b45309" },
+  { emoji: "\ud83d\udc38", name: "\u041b\u044f\u0433\u0443\u0448\u043a\u0430", color: "#16a34a" }, { emoji: "\ud83d\udc33", name: "\u041a\u0438\u0442", color: "#0ea5e9" },
+  { emoji: "\ud83e\udd84", name: "\u0415\u0434\u0438\u043d\u043e\u0440\u043e\u0433", color: "#ec4899" }, { emoji: "\ud83d\udc2f", name: "\u0422\u0438\u0433\u0440", color: "#eab308" }
 ];
-const REACTIONS = ["❤️", "😂", "😮", "👏", "🔥"];
+const REACTIONS = ["\u2764\ufe0f", "\ud83d\ude02", "\ud83d\ude2e", "\ud83d\udc4f", "\ud83d\udd25"];
 
-/* ---------- утилиты ---------- */
+/* ---------- \u0443\u0442\u0438\u043b\u0438\u0442\u044b ---------- */
 const clean = v => String(v || "").trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 40);
 const cleanName = v => String(v || "").replace(/[<>&"'`]/g, "").trim().slice(0, 16);
 const sha = s => crypto.createHash("sha256").update(s).digest("hex");
@@ -31,7 +31,7 @@ function limit(key, max, ms) {
 }
 setInterval(() => hits.clear(), 600000);
 
-/* ---------- хранение комнат (файл; на Render укажите DATA_DIR на Disk) ---------- */
+/* ---------- \u0445\u0440\u0430\u043d\u0435\u043d\u0438\u0435 \u043a\u043e\u043c\u043d\u0430\u0442 (\u0444\u0430\u0439\u043b; \u043d\u0430 Render \u0443\u043a\u0430\u0436\u0438\u0442\u0435 DATA_DIR \u043d\u0430 Disk) ---------- */
 const FILE = path.join(process.env.DATA_DIR || path.join(__dirname, "data"), "rooms.json");
 const rooms = new Map();
 let saveT;
@@ -56,19 +56,26 @@ setInterval(() => {
 }, 3600000);
 
 const full = r => ({ videoUrl: r.videoUrl, time: cur(r), paused: r.paused, at: Date.now(), queue: r.queue, mode: r.mode, locked: !!r.pw });
-const users = r => [...r.users.values()];
+const pub = u => ({ id: u.id, avatar: u.avatar, emoji: u.emoji, name: u.name, color: u.color, owner: u.owner });
+const users = r => [...r.users.values()].map(pub);
 const say = (code, text, except) => (except ? except.to(code) : io.to(code)).emit("sys", text);
 const tag = u => u.emoji + " " + u.name;
 
-function leave(socket) {
+function leave(socket, grace) {
   const code = socket.data.room, r = rooms.get(code);
   if (!code) return;
   socket.leave(code); socket.data.room = "";
   if (!r) return;
   const u = r.users.get(socket.id);
-  r.users.delete(socket.id);
-  if (!r.users.size) { r.time = cur(r); r.paused = true; r.at = Date.now(); touch(r); }
-  else { io.to(code).emit("room-users", users(r)); if (u) say(code, tag(u) + " вышел(а)"); }
+  if (!u) return;
+  const drop = () => {
+    if (r.users.get(u.id) !== u) return;
+    r.users.delete(u.id);
+    if (!r.users.size) { r.time = cur(r); r.paused = true; r.at = Date.now(); touch(r); }
+    else { io.to(code).emit("room-users", users(r)); say(code, tag(u) + " \u0432\u044b\u0448\u0435\u043b(\u043b\u0430)"); }
+  };
+  if (grace && u.cid) u.timer = setTimeout(drop, 45000);
+  else drop();
 }
 
 function setVideo(code, r, url, autoplay) {
@@ -77,7 +84,7 @@ function setVideo(code, r, url, autoplay) {
   return full(r);
 }
 
-/* ---------- проверка ссылки ---------- */
+/* ---------- \u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0430 \u0441\u0441\u044b\u043b\u043a\u0438 ---------- */
 const PRIV = /^(10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|0\.|::1|::ffff:|fc|fd|fe80)/i;
 async function safeFetch(u, hops = 0) {
   const url = new URL(u);
@@ -90,32 +97,32 @@ async function safeFetch(u, hops = 0) {
   return r;
 }
 async function checkUrl(raw) {
-  let u; try { u = new URL(raw); } catch { return { ok: false, message: "Это не похоже на ссылку." }; }
+  let u; try { u = new URL(raw); } catch { return { ok: false, message: "\u042d\u0442\u043e \u043d\u0435 \u043f\u043e\u0445\u043e\u0436\u0435 \u043d\u0430 \u0441\u0441\u044b\u043b\u043a\u0443." }; }
   const h = u.hostname.replace(/^www\./, "");
   if (/(^|\.)youtube\.com$|^youtu\.be$/.test(h)) {
     const r = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent(raw), { signal: AbortSignal.timeout(6000) });
-    if (r.status === 404) return { ok: false, message: "Видео YouTube не найдено или закрыто." };
-    if (r.status === 401 || r.status === 403) return { ok: false, message: "Владелец запретил встраивание этого видео YouTube." };
+    if (r.status === 404) return { ok: false, message: "\u0412\u0438\u0434\u0435\u043e YouTube \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u043e \u0438\u043b\u0438 \u0437\u0430\u043a\u0440\u044b\u0442\u043e." };
+    if (r.status === 401 || r.status === 403) return { ok: false, message: "\u0412\u043b\u0430\u0434\u0435\u043b\u0435\u0446 \u0437\u0430\u043f\u0440\u0435\u0442\u0438\u043b \u0432\u0441\u0442\u0440\u0430\u0438\u0432\u0430\u043d\u0438\u0435 \u044d\u0442\u043e\u0433\u043e \u0432\u0438\u0434\u0435\u043e YouTube." };
     return { ok: true };
   }
   if (["vimeo.com", "rutube.ru", "dailymotion.com", "vk.com", "vkvideo.ru"].includes(h))
-    return { ok: true, message: "Видео откроется без синхронизации плеера." };
+    return { ok: true, message: "\u0412\u0438\u0434\u0435\u043e \u043e\u0442\u043a\u0440\u043e\u0435\u0442\u0441\u044f \u0431\u0435\u0437 \u0441\u0438\u043d\u0445\u0440\u043e\u043d\u0438\u0437\u0430\u0446\u0438\u0438 \u043f\u043b\u0435\u0435\u0440\u0430." };
   const r = await safeFetch(raw);
-  if (r.status >= 400) return { ok: false, message: "Сервер ответил ошибкой " + r.status + ". Ссылка не откроется." };
+  if (r.status >= 400) return { ok: false, message: "\u0421\u0435\u0440\u0432\u0435\u0440 \u043e\u0442\u0432\u0435\u0442\u0438\u043b \u043e\u0448\u0438\u0431\u043a\u043e\u0439 " + r.status + ". \u0421\u0441\u044b\u043b\u043a\u0430 \u043d\u0435 \u043e\u0442\u043a\u0440\u043e\u0435\u0442\u0441\u044f." };
   const ct = (r.headers.get("content-type") || "").toLowerCase();
-  if (ct.includes("text/html")) return { ok: false, message: "Это страница сайта, а не видеофайл. Нужна прямая ссылка (.mp4, .webm, .m3u8)." };
+  if (ct.includes("text/html")) return { ok: false, message: "\u042d\u0442\u043e \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0430 \u0441\u0430\u0439\u0442\u0430, \u0430 \u043d\u0435 \u0432\u0438\u0434\u0435\u043e\u0444\u0430\u0439\u043b. \u041d\u0443\u0436\u043d\u0430 \u043f\u0440\u044f\u043c\u0430\u044f \u0441\u0441\u044b\u043b\u043a\u0430 (.mp4, .webm, .m3u8)." };
   const isHls = /\.m3u8/i.test(u.pathname) || ct.includes("mpegurl");
   if (isHls && !r.headers.get("access-control-allow-origin"))
-    return { ok: true, message: "⚠ Сервер не разрешает чужие сайты (CORS): m3u8 может не открыться." };
+    return { ok: true, message: "\u26a0 \u0421\u0435\u0440\u0432\u0435\u0440 \u043d\u0435 \u0440\u0430\u0437\u0440\u0435\u0448\u0430\u0435\u0442 \u0447\u0443\u0436\u0438\u0435 \u0441\u0430\u0439\u0442\u044b (CORS): m3u8 \u043c\u043e\u0436\u0435\u0442 \u043d\u0435 \u043e\u0442\u043a\u0440\u044b\u0442\u044c\u0441\u044f." };
   return { ok: true };
 }
 app.get("/api/check", async (req, res) => {
-  if (!limit("c" + req.ip, 15, 60000)) return res.status(429).json({ ok: false, message: "Слишком много проверок, подождите минуту." });
+  if (!limit("c" + req.ip, 15, 60000)) return res.status(429).json({ ok: false, message: "\u0421\u043b\u0438\u0448\u043a\u043e\u043c \u043c\u043d\u043e\u0433\u043e \u043f\u0440\u043e\u0432\u0435\u0440\u043e\u043a, \u043f\u043e\u0434\u043e\u0436\u0434\u0438\u0442\u0435 \u043c\u0438\u043d\u0443\u0442\u0443." });
   try { res.json(await checkUrl(String(req.query.url || "").slice(0, 2000))); }
-  catch (e) { res.json({ ok: false, message: e.name === "TimeoutError" ? "Сервер ссылки не отвечает." : "Адрес недоступен или запрещён." }); }
+  catch (e) { res.json({ ok: false, message: e.name === "TimeoutError" ? "\u0421\u0435\u0440\u0432\u0435\u0440 \u0441\u0441\u044b\u043b\u043a\u0438 \u043d\u0435 \u043e\u0442\u0432\u0435\u0447\u0430\u0435\u0442." : "\u0410\u0434\u0440\u0435\u0441 \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u0435\u043d \u0438\u043b\u0438 \u0437\u0430\u043f\u0440\u0435\u0449\u0451\u043d." }); }
 });
 
-/* ---------- сокеты ---------- */
+/* ---------- \u0441\u043e\u043a\u0435\u0442\u044b ---------- */
 io.on("connection", socket => {
   const ip = () => (socket.handshake.headers["x-forwarded-for"] || socket.handshake.address || "").split(",")[0].trim();
   const on = (ev, fn) => socket.on(ev, (...a) => { if (limit("s" + socket.id, 60, 5000)) fn(...a); });
@@ -127,10 +134,23 @@ io.on("connection", socket => {
 
   on("join-room", (d = {}) => {
     const code = clean(d.room);
-    if (!code) return socket.emit("room-error", "Укажи код комнаты.");
+    if (!code) return socket.emit("room-error", "\u0423\u043a\u0430\u0436\u0438 \u043a\u043e\u0434 \u043a\u043e\u043c\u043d\u0430\u0442\u044b.");
     if (socket.data.room && socket.data.room !== code) leave(socket);
     const key = typeof d.ownerKey === "string" && d.ownerKey.length >= 16 ? sha(d.ownerKey) : "";
     let r = rooms.get(code);
+    const cid = typeof d.cid === "string" ? d.cid.slice(0, 40) : "";
+    let resumed = false;
+    if (r && cid) {
+      for (const [oid, ou] of r.users) {
+        if (ou.cid === cid && oid !== socket.id) {
+          clearTimeout(ou.timer); ou.timer = null;
+          r.users.delete(oid); ou.id = socket.id; r.users.set(socket.id, ou); resumed = true;
+          const os = io.sockets.sockets.get(oid);
+          if (os) { os.data.room = ""; os.leave(code); }
+          break;
+        }
+      }
+    }
     if (!r) {
       const pw = String(d.password || "").slice(0, 64), salt = crypto.randomBytes(8).toString("hex");
       r = { videoUrl: "", time: 0, paused: true, at: Date.now(), queue: [], mode: "all", owner: key,
@@ -139,8 +159,8 @@ io.on("connection", socket => {
     } else if (!r.users.has(socket.id)) {
       const isOwner = key && key === r.owner;
       if (r.pw && !isOwner) {
-        if (!limit("pw" + ip() + code, 5, 60000)) return socket.emit("room-error", "Слишком много попыток. Подождите минуту.");
-        if (hp(String(d.password || ""), r.pw.salt) !== r.pw.hash) return socket.emit("room-error", "Нужен верный пароль комнаты.", { needPassword: true });
+        if (!limit("pw" + ip() + code, 5, 60000)) return socket.emit("room-error", "\u0421\u043b\u0438\u0448\u043a\u043e\u043c \u043c\u043d\u043e\u0433\u043e \u043f\u043e\u043f\u044b\u0442\u043e\u043a. \u041f\u043e\u0434\u043e\u0436\u0434\u0438\u0442\u0435 \u043c\u0438\u043d\u0443\u0442\u0443.");
+        if (hp(String(d.password || ""), r.pw.salt) !== r.pw.hash) return socket.emit("room-error", "\u041d\u0443\u0436\u0435\u043d \u0432\u0435\u0440\u043d\u044b\u0439 \u043f\u0430\u0440\u043e\u043b\u044c \u043a\u043e\u043c\u043d\u0430\u0442\u044b.", { needPassword: true });
       }
       if (r.users.size >= MAX) return socket.emit("room-full", MAX);
     }
@@ -148,14 +168,14 @@ io.on("connection", socket => {
       const taken = new Set(users(r).map(u => u.avatar)), want = Number(d.avatar);
       const av = Number.isInteger(want) && AVATARS[want] && !taken.has(want) ? want : AVATARS.findIndex((_, i) => !taken.has(i));
       const a = AVATARS[av];
-      r.users.set(socket.id, { id: socket.id, avatar: av, emoji: a.emoji, color: a.color,
+      r.users.set(socket.id, { id: socket.id, cid, avatar: av, emoji: a.emoji, color: a.color,
         name: cleanName(d.name) || a.name, owner: !!key && key === r.owner });
     }
     socket.join(code); socket.data.room = code;
     const u = r.users.get(socket.id);
-    socket.emit("room-state", { ...full(r), me: u, users: users(r), avatars: AVATARS.map(a => a.emoji) });
+    socket.emit("room-state", { ...full(r), me: pub(u), users: users(r), avatars: AVATARS.map(a => a.emoji) });
     socket.to(code).emit("room-users", users(r));
-    say(code, tag(u) + " зашёл(ла)", socket);
+    if (!resumed) say(code, tag(u) + " \u0437\u0430\u0448\u0451\u043b(\u043b\u0430)", socket);
   });
 
   on("control", (d = {}) => {
@@ -167,8 +187,8 @@ io.on("connection", socket => {
     if (d.action !== "seek") r.paused = d.action === "pause";
     touch(r);
     socket.to(c.code).emit("playback", { time: r.time, paused: r.paused, at: r.at });
-    if (d.action === "seek") say(c.code, tag(c.u) + " перемотал(а)");
-    else if (wasPaused !== r.paused) say(c.code, tag(c.u) + (r.paused ? " поставил(а) на паузу" : " запустил(а) видео"));
+    if (d.action === "seek") say(c.code, tag(c.u) + " \u043f\u0435\u0440\u0435\u043c\u043e\u0442\u0430\u043b(\u0430)");
+    else if (wasPaused !== r.paused) say(c.code, tag(c.u) + (r.paused ? " \u043f\u043e\u0441\u0442\u0430\u0432\u0438\u043b(\u0430) \u043d\u0430 \u043f\u0430\u0443\u0437\u0443" : " \u0437\u0430\u043f\u0443\u0441\u0442\u0438\u043b(\u0430) \u0432\u0438\u0434\u0435\u043e"));
   });
 
   on("get-state", () => { const c = ctx(); if (c) socket.emit("state-reply", full(c.r)); });
@@ -177,7 +197,7 @@ io.on("connection", socket => {
     const c = ctx(); if (!c || typeof url !== "string") return;
     if (!can(c)) return deny();
     socket.to(c.code).emit("video-changed", setVideo(c.code, c.r, url.trim().slice(0, 2000), false));
-    say(c.code, tag(c.u) + " загрузил(а) новое видео");
+    say(c.code, tag(c.u) + " \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u043b(\u0430) \u043d\u043e\u0432\u043e\u0435 \u0432\u0438\u0434\u0435\u043e");
   });
 
   const advance = c => {
@@ -191,7 +211,7 @@ io.on("connection", socket => {
     if (!can(c)) return deny();
     c.r.queue.push(url.trim().slice(0, 2000));
     if (!c.r.videoUrl) advance(c); else { touch(c.r); io.to(c.code).emit("queue", c.r.queue); }
-    say(c.code, tag(c.u) + " добавил(а) видео в очередь");
+    say(c.code, tag(c.u) + " \u0434\u043e\u0431\u0430\u0432\u0438\u043b(\u0430) \u0432\u0438\u0434\u0435\u043e \u0432 \u043e\u0447\u0435\u0440\u0435\u0434\u044c");
   });
   on("queue-remove", i => {
     const c = ctx(); if (!c) return;
@@ -222,7 +242,7 @@ io.on("connection", socket => {
 
   on("settings", (d = {}) => {
     const c = ctx(); if (!c) return;
-    if (!c.u.owner) return socket.emit("room-error", "Менять настройки может только создатель комнаты.");
+    if (!c.u.owner) return socket.emit("room-error", "\u041c\u0435\u043d\u044f\u0442\u044c \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 \u043c\u043e\u0436\u0435\u0442 \u0442\u043e\u043b\u044c\u043a\u043e \u0441\u043e\u0437\u0434\u0430\u0442\u0435\u043b\u044c \u043a\u043e\u043c\u043d\u0430\u0442\u044b.");
     if (["all", "owner"].includes(d.mode)) c.r.mode = d.mode;
     if (typeof d.password === "string") {
       const pw = d.password.slice(0, 64), salt = crypto.randomBytes(8).toString("hex");
@@ -230,7 +250,7 @@ io.on("connection", socket => {
     }
     touch(c.r);
     io.to(c.code).emit("settings", { mode: c.r.mode, locked: !!c.r.pw });
-    say(c.code, "Настройки комнаты обновлены");
+    say(c.code, "\u041d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 \u043a\u043e\u043c\u043d\u0430\u0442\u044b \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u044b");
   });
 
   on("close-room", () => {
@@ -240,7 +260,8 @@ io.on("connection", socket => {
     rooms.delete(c.code); save();
   });
 
-  socket.on("disconnect", () => leave(socket));
+  on("leave-room", () => leave(socket, false));
+  socket.on("disconnect", reason => leave(socket, reason !== "client namespace disconnect"));
 });
 
 server.listen(process.env.PORT || 3000, () => console.log("Watch Together running"));
