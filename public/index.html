@@ -383,4 +383,65 @@ button.danger{background:#a13a4d}
   function addChat(html, cls) {
     const box = $("chatBox"), d = document.createElement("div");
     if (cls) d.className = cls; d.innerHTML = html; box.appendChild(d);
-    while (box.children.length > 100) box.firstChild.remove
+    while (box.children.length > 100) box.firstChild.remove();
+    box.scrollTop = box.scrollHeight;
+  }
+  const sendChat = () => { const t = $("chatInput").value.trim(); if (t && room) { socket.emit("chat", t); $("chatInput").value = ""; } };
+  $("chatSend").onclick = sendChat;
+  $("chatInput").addEventListener("keydown", e => { if (e.key === "Enter") sendChat(); });
+  ["❤️", "😂", "😮", "👏", "🔥"].forEach(e => {
+    const b = document.createElement("button"); b.textContent = e;
+    b.onclick = () => room && socket.emit("react", e); $("reactRow").appendChild(b);
+  });
+  function floatReaction(d) {
+    const el = document.createElement("div");
+    el.className = "fl"; el.style.left = 5 + Math.random() * 85 + "%";
+    el.innerHTML = d.emoji + "<small>" + esc(d.user.name) + "</small>";
+    $("playerBox").appendChild(el); setTimeout(() => el.remove(), 2700);
+  }
+
+  /* ---------- события сервера ---------- */
+  socket.on("connect", () => { syncClock(); status("Соединение установлено."); if (room) sendJoin(); });
+  socket.on("disconnect", () => status("Соединение потеряно. Переподключаемся…"));
+  socket.on("room-error", (msg, info) => {
+    status(msg);
+    if (!me) { room = ""; $("roomLabel").textContent = "Комната не выбрана"; if (info && info.needPassword) $("pwInput").focus(); }
+  });
+  socket.on("room-full", max => { room = ""; $("roomLabel").textContent = "Комната не выбрана"; status("Комната заполнена: максимум " + max + " человека."); });
+  socket.on("room-state", st => {
+    me = st.me; avatars = st.avatars;
+    localStorage.setItem("wt-avatar", me.avatar);
+    renderUsers(st.users); renderMode(st.mode, st.locked); onVideo(st);
+    status("Ты в комнате " + room + ". Отправь другу ссылку-приглашение.");
+  });
+  socket.on("room-users", list => { const m = list.find(u => me && u.id === me.id); if (m) me = m; renderUsers(list); });
+  socket.on("video-changed", st => { onVideo(st); status("Загружено новое видео."); });
+  socket.on("playback", d => { S = { time: d.time, paused: d.paused, at: d.at }; applyHard(); });
+  socket.on("queue", renderQueue);
+  socket.on("settings", d => renderMode(d.mode, d.locked));
+  socket.on("denied", () => { status("Сейчас управляет только создатель комнаты."); socket.emit("get-state"); });
+  socket.on("state-reply", st => {
+    if (st.videoUrl && st.videoUrl !== currentUrl) onVideo(st);
+    else { S = { time: st.time, paused: st.paused, at: st.at }; renderQueue(st.queue || []); applyHard(); }
+  });
+  socket.on("sys", t => addChat(esc(t), "sys"));
+  socket.on("chat", d => addChat('<b style="color:' + d.user.color + '">' + d.user.emoji + " " + esc(d.user.name) + ":</b> " + esc(d.text)));
+  socket.on("react", floatReaction);
+  socket.on("room-closed", () => resetUi("Комната закрыта создателем."));
+
+  $("syncBtn").onclick = () => room && (socket.emit("get-state"), status("Синхронизирую…"));
+  $("copyBtn").onclick = async () => {
+    if (!room) { status("Сначала войди в комнату."); return; }
+    const link = location.origin + location.pathname + "?room=" + encodeURIComponent(room);
+    try { await navigator.clipboard.writeText(link); status("Ссылка на комнату скопирована."); }
+    catch (e) { prompt("Скопируй ссылку:", link); }
+  };
+  $("leaveBtn").onclick = () => { socket.disconnect(); socket.connect(); resetUi("Ты вышел из комнаты."); };
+
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+  const initialRoom = new URLSearchParams(location.search).get("room");
+  if (initialRoom) { $("roomInput").value = initialRoom; joinRoom(initialRoom); }
+})();
+</script>
+</body>
+</html>
