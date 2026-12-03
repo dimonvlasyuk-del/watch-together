@@ -1,22 +1,23 @@
+
 <!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#07060a">
+<meta name="theme-color" content="#050304">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <title>Watch Together</title>
-<script>addEventListener("error",function(e){var b=document.getElementById("err");if(!b)return;b.style.display="block";var t=e.target;b.textContent=t&&t.src?"袧械 蟹邪谐褉褍蟹懈谢褋褟 褎邪泄谢: "+t.src:"袨褕懈斜泻邪 胁 泻芯写械: "+e.message+" (褋褌褉芯泻邪 "+e.lineno+")"},true)</script>
+<script>addEventListener("error",function(e){var b=document.getElementById("err");if(!b)return;b.style.display="block";var t=e.target;b.textContent=t&&t.src?"\u041d\u0435 \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u043b\u0441\u044f \u0444\u0430\u0439\u043b: "+t.src:"\u041e\u0448\u0438\u0431\u043a\u0430 \u0432 \u043a\u043e\u0434\u0435: "+e.message+" (\u0441\u0442\u0440\u043e\u043a\u0430 "+e.lineno+")"},true)</script>
 <style>
-:root{color-scheme:dark;--bg:#07060a;--glass:rgba(255,255,255,.05);--line:rgba(255,255,255,.1);--text:#f6efe8;--dim:#a99d93;--a1:#ffc45c;--a2:#ff6a4d;--grad:linear-gradient(135deg,#ffc45c,#ff6a4d);--ink:#2a1204}
+:root{color-scheme:dark;--bg:#050304;--glass:rgba(255,255,255,.05);--line:rgba(255,255,255,.1);--text:#f6ecec;--dim:#ab9496;--a1:#ff4b55;--a2:#e5202e;--grad:linear-gradient(135deg,#ff4b55,#e5202e);--ink:#ffffff}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:calc(env(safe-area-inset-top) + 16px) 14px calc(env(safe-area-inset-bottom) + 90px);background-color:var(--bg);background-image:radial-gradient(circle at 12% -5%,rgba(255,106,77,.26),transparent 45%),radial-gradient(circle at 95% 0,rgba(255,196,92,.18),transparent 40%);background-repeat:no-repeat;background-attachment:fixed}
+body{margin:0;min-height:100vh;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:calc(env(safe-area-inset-top) + 16px) 14px calc(env(safe-area-inset-bottom) + 90px);background-color:var(--bg);background-image:radial-gradient(circle at 12% -5%,rgba(229,32,46,.26),transparent 45%),radial-gradient(circle at 95% 0,rgba(255,75,85,.18),transparent 40%);background-repeat:no-repeat;background-attachment:fixed}
 .wrap{max-width:780px;margin:0 auto}
 body:not(.in) .roomonly,body.in .lobbyonly{display:none}
 .glass,.box,.ticket,.bar{background:var(--glass);border:1px solid var(--line);border-radius:20px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .hero{text-align:center;padding-top:34px}
-.logo{width:76px;height:76px;margin:0 auto 18px;border-radius:50%;background:var(--grad);display:grid;place-items:center;box-shadow:0 0 60px rgba(255,106,77,.5)}
+.logo{width:76px;height:76px;margin:0 auto 18px;border-radius:50%;background:var(--grad);display:grid;place-items:center;box-shadow:0 0 60px rgba(229,32,46,.5)}
 .logo i{border-left:22px solid var(--ink);border-top:13px solid transparent;border-bottom:13px solid transparent;margin-left:7px}
 h1{font-size:40px;line-height:1.05;margin:0 0 10px;font-weight:800;letter-spacing:-1px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .tag{color:var(--dim);font-size:16px;margin:0 0 28px}
@@ -31,8 +32,8 @@ h1{font-size:40px;line-height:1.05;margin:0 0 10px;font-weight:800;letter-spacin
 .row{display:flex;gap:10px;flex-wrap:wrap}
 input,button,select{font:inherit;border-radius:14px;padding:14px 16px;border:1px solid var(--line)}
 input,select{background:rgba(0,0,0,.4);color:var(--text);min-width:0;flex:1}
-input::placeholder{color:#76695f}
-input:focus,select:focus{outline:none;border-color:var(--a1);box-shadow:0 0 0 3px rgba(255,196,92,.2)}
+input::placeholder{color:#7a6366}
+input:focus,select:focus{outline:none;border-color:var(--a1);box-shadow:0 0 0 3px rgba(255,75,85,.2)}
 button{background:var(--grad);color:var(--ink);border:0;font-weight:700;cursor:pointer;touch-action:manipulation}
 button:active{transform:scale(.97)}
 button.secondary{background:var(--glass);color:var(--text);border:1px solid var(--line)}
@@ -51,7 +52,7 @@ button.danger{background:#c0392b;color:#fff}
 .emo{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .emo button{background:rgba(0,0,0,.35);color:var(--text);font-size:21px;padding:8px 13px;border:1px solid var(--line);border-radius:999px}
 .emo button.on{border-color:var(--a1)}
-#playerBox{width:100%;aspect-ratio:16/9;background:#000;border-radius:20px;overflow:hidden;position:relative;border:1px solid var(--line);box-shadow:0 0 80px rgba(255,120,70,.22),0 24px 50px rgba(0,0,0,.7)}
+#playerBox{width:100%;aspect-ratio:16/9;background:#000;border-radius:20px;overflow:hidden;position:relative;border:1px solid var(--line);box-shadow:0 0 80px rgba(229,32,46,.22),0 24px 50px rgba(0,0,0,.7)}
 #playerBox iframe,#mp4Player{width:100%;height:100%;border:0}
 #mp4Player{display:none;background:#000}
 #embedFrame{display:none}
@@ -66,59 +67,59 @@ button.danger{background:#c0392b;color:#fff}
 .glass{padding:14px}
 #chatBox{height:200px;overflow-y:auto;font-size:14px;line-height:1.55;margin-bottom:12px}
 #chatBox>div{margin-bottom:5px}
-#chatBox .sys{color:#85796d;font-style:italic;font-size:13px}
+#chatBox .sys{color:#8a7074;font-style:italic;font-size:13px}
 #queueList div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;word-break:break-all}
 #queueList button{padding:3px 11px;background:var(--glass);color:var(--text);border:1px solid var(--line)}
-.status{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);max-width:520px;margin:0 auto;background:rgba(24,16,12,.94);border:1px solid var(--a1);color:var(--text);border-radius:16px;padding:12px 16px;font-size:14px;opacity:0;transform:translateY(12px);transition:.25s;pointer-events:none;z-index:20}
+.status{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);max-width:520px;margin:0 auto;background:rgba(20,8,10,.94);border:1px solid var(--a1);color:var(--text);border-radius:16px;padding:12px 16px;font-size:14px;opacity:0;transform:translateY(12px);transition:.25s;pointer-events:none;z-index:20}
 .status.show{opacity:1;transform:none}
 .fl{position:absolute;bottom:8px;font-size:36px;pointer-events:none;z-index:5;animation:fl 2.6s ease-out forwards}
 .fl small{display:block;font-size:11px;text-align:center;color:#fff;text-shadow:0 0 4px #000}
 @keyframes fl{to{transform:translateY(-230px);opacity:0}}
 @media(max-width:520px){h1{font-size:34px}}
 
-/* ===== v4: 泻懈薪芯蟹邪谢 ===== */
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:conic-gradient(from 166deg at 50% -6%,transparent 0deg,rgba(255,214,150,.17) 13deg,transparent 26deg);animation:flick 5s ease-in-out infinite alternate}
+/* ===== v4: \43a \438 \43d \43e \437 \430 \43b  ===== */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:conic-gradient(from 166deg at 50% -6%,transparent 0deg,rgba(255,120,120,.17) 13deg,transparent 26deg);animation:flick 5s ease-in-out infinite alternate}
 @keyframes flick{from{opacity:.5}to{opacity:1}}
 .wrap{position:relative;z-index:1}
-h1{background:linear-gradient(90deg,#ffc45c,#ff6a4d,#ff4f8b,#ffc45c);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+h1{background:linear-gradient(90deg,#ff4b55,#e5202e,#8f0f1e,#ff4b55);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
 @keyframes shine{to{background-position:200% 0}}
 .tick{overflow:hidden;white-space:nowrap;margin:0 -14px 22px;border-block:1px solid var(--line);padding:9px 0;font-size:12px;font-weight:700;letter-spacing:3px;color:var(--a1);background:rgba(0,0,0,.4)}
 .tick span{display:inline-block;padding-left:100%;animation:tick 24s linear infinite}
 @keyframes tick{to{transform:translateX(-100%)}}
 .hero{padding-top:0}
 .ticket{padding:34px 20px}
-.ticket::before,.ticket::after{content:"";position:absolute;left:16px;right:16px;height:10px;background:radial-gradient(circle,#ffd27a 2.5px,transparent 3.5px) 0 50%/20px 10px repeat-x;animation:bulb 1.4s steps(1) infinite}
+.ticket::before,.ticket::after{content:"";position:absolute;left:16px;right:16px;height:10px;background:radial-gradient(circle,#ff5a5f 2.5px,transparent 3.5px) 0 50%/20px 10px repeat-x;animation:bulb 1.4s steps(1) infinite}
 .ticket::before{top:10px}.ticket::after{bottom:10px;animation-delay:.7s}
 @keyframes bulb{50%{opacity:.2}}
-.perf:before,.perf:after{background:#0a0709}
-.strip{height:18px;margin:26px 0 4px;border-radius:4px;background:#0c0a0f;border:1px solid var(--line);background-image:linear-gradient(90deg,rgba(255,255,255,.16) 0 12px,transparent 12px 26px);background-size:26px 6px;background-repeat:repeat-x;background-position:4px 5px}
+.perf:before,.perf:after{background:#070304}
+.strip{height:18px;margin:26px 0 4px;border-radius:4px;background:#0a0506;border:1px solid var(--line);background-image:linear-gradient(90deg,rgba(255,255,255,.16) 0 12px,transparent 12px 26px);background-size:26px 6px;background-repeat:repeat-x;background-position:4px 5px}
 #playerBox{animation:amb 4s ease-in-out infinite alternate}
-@keyframes amb{from{box-shadow:0 0 60px rgba(255,120,70,.16),0 24px 50px rgba(0,0,0,.7)}to{box-shadow:0 0 120px rgba(255,170,90,.4),0 24px 50px rgba(0,0,0,.7)}}
+@keyframes amb{from{box-shadow:0 0 60px rgba(229,32,46,.16),0 24px 50px rgba(0,0,0,.7)}to{box-shadow:0 0 120px rgba(255,60,70,.4),0 24px 50px rgba(0,0,0,.7)}}
 .seats{display:flex;gap:12px;margin:24px 0 6px;align-items:flex-end}
 .seat{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
-.seat .av{width:52px;height:52px;font-size:29px;border:2px solid rgba(255,255,255,.25);z-index:1;box-shadow:0 0 22px rgba(255,160,80,.35)}
+.seat .av{width:52px;height:52px;font-size:29px;border:2px solid rgba(255,255,255,.25);z-index:1;box-shadow:0 0 22px rgba(229,32,46,.35)}
 .seat .back{width:94%;height:42px;margin-top:-18px;border-radius:22px 22px 8px 8px;background:linear-gradient(#7d1c2c,#3a0c14);border-top:2px solid rgba(255,255,255,.2);box-shadow:0 10px 22px rgba(0,0,0,.55)}
 .seat .nm{font-size:12px;margin-top:9px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .seat.me{cursor:pointer}
-.seat.me .av{border-color:var(--a1);box-shadow:0 0 28px rgba(255,196,92,.65)}
+.seat.me .av{border-color:var(--a1);box-shadow:0 0 28px rgba(255,75,85,.65)}
 .seat.empty{opacity:.42}
 .seat.empty .av{background:transparent;border:2px dashed rgba(255,255,255,.4);box-shadow:none;font-size:22px}
 .seat.empty .back{background:rgba(255,255,255,.07);border-top-color:transparent}
 .cur{display:none;position:fixed;top:0;bottom:0;width:51%;z-index:60;pointer-events:none;background:repeating-linear-gradient(90deg,#4a0b14 0,#92192b 15px,#4a0b14 32px);box-shadow:0 0 70px rgba(0,0,0,.85)}
-.cur.l{left:0;border-right:4px solid #d9a441}.cur.r{right:0;border-left:4px solid #d9a441}
+.cur.l{left:0;border-right:4px solid #a31526}.cur.r{right:0;border-left:4px solid #a31526}
 body.in .cur{display:block}
 body.in .cur.l{animation:cl 1.8s .25s cubic-bezier(.7,0,.25,1) forwards}
 body.in .cur.r{animation:cr 1.8s .25s cubic-bezier(.7,0,.25,1) forwards}
 @keyframes cl{to{transform:translateX(-103%)}}@keyframes cr{to{transform:translateX(103%)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}.cur{display:none!important}}
 
-/* ===== v5: 褌械泻褋褌褍褉褘 懈 谐褉邪写懈械薪褌褘 ===== */
+/* ===== v5: \442 \435 \43a \441 \442 \443 \440 \44b  \438  \433 \440 \430 \434 \438 \435 \43d \442 \44b  ===== */
 :root{--noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.34 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(#n)'/%3E%3C/svg%3E");--noise-soft:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(#n)'/%3E%3C/svg%3E")}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:3;background:var(--noise-soft);opacity:.8;mix-blend-mode:overlay}
-button{position:relative;overflow:hidden;isolation:isolate;letter-spacing:.2px;color:#2a1204;text-shadow:0 1px 0 rgba(255,255,255,.4);
- background:linear-gradient(180deg,rgba(255,255,255,.5) 0,rgba(255,255,255,.1) 46%,rgba(255,255,255,0) 50%,rgba(130,25,0,.2) 100%),var(--noise),linear-gradient(115deg,#ffe48f 0%,#ffb347 28%,#ff7a45 62%,#ff4f7b 100%);
+button{position:relative;overflow:hidden;isolation:isolate;letter-spacing:.2px;color:#ffffff;text-shadow:0 1px 0 rgba(0,0,0,.45);
+ background:linear-gradient(180deg,rgba(255,255,255,.5) 0,rgba(255,255,255,.1) 46%,rgba(255,255,255,0) 50%,rgba(110,0,10,.2) 100%),var(--noise),linear-gradient(115deg,#ff6b73 0%,#ff3b47 28%,#ee2f3b 62%,#8f0f1e 100%);
  background-blend-mode:normal,overlay,normal;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(130,30,0,.4),0 8px 22px rgba(255,106,77,.35),0 1px 0 rgba(0,0,0,.5);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(110,0,10,.4),0 8px 22px rgba(229,32,46,.35),0 1px 0 rgba(0,0,0,.5);
  transition:transform .15s,box-shadow .2s,filter .2s}
 button:hover{filter:brightness(1.08) saturate(1.08)}
 button::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:38%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-20deg);transition:left .7s;pointer-events:none}
@@ -126,40 +127,40 @@ button:hover::after,button:active::after{left:135%}
 #joinBtn::after,#loadBtn::after,#syncBtn::after{animation:sweep 5s ease-in-out infinite}
 @keyframes sweep{0%,72%{left:-60%}100%{left:135%}}
 button.secondary{color:var(--text);text-shadow:none;
- background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 55%),var(--noise),linear-gradient(160deg,#2c2230,#150f19);
+ background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 55%),var(--noise),linear-gradient(160deg,#2c1519,#140809);
  background-blend-mode:normal,overlay,normal;
  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.07),0 8px 18px rgba(0,0,0,.45)}
-button.secondary:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,196,92,.6),0 8px 22px rgba(255,150,70,.2)}
+button.secondary:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,75,85,.6),0 8px 22px rgba(229,32,46,.2)}
 button.secondary::after{background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent)}
 button.danger{color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.35);
- background:linear-gradient(180deg,rgba(255,255,255,.4) 0,rgba(255,255,255,.06) 46%,rgba(255,255,255,0) 50%,rgba(60,0,10,.3) 100%),var(--noise),linear-gradient(115deg,#ff7a6a,#d63a3a 45%,#8f1d2c);
+ background:linear-gradient(180deg,rgba(255,255,255,.4) 0,rgba(255,255,255,.06) 46%,rgba(255,255,255,0) 50%,rgba(60,0,10,.3) 100%),var(--noise),linear-gradient(115deg,#ff6b73,#d63a3a 45%,#8f1d2c);
  background-blend-mode:normal,overlay,normal;
  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(60,0,10,.5),0 8px 20px rgba(214,58,58,.35)}
 .tab:not(.on){background:none;box-shadow:none;color:var(--dim);text-shadow:none;filter:none}
 .tab:not(.on)::after{display:none}
-.tab.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 14px rgba(255,106,77,.4)}
+.tab.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 14px rgba(229,32,46,.4)}
 .emo button,.react button{border:0;border-radius:50%;color:var(--text);text-shadow:none;
- background:radial-gradient(circle at 32% 22%,rgba(255,255,255,.34),rgba(255,255,255,.05) 55%),linear-gradient(160deg,#30243a,#171020);
+ background:radial-gradient(circle at 32% 22%,rgba(255,255,255,.34),rgba(255,255,255,.05) 55%),linear-gradient(160deg,#34161b,#170a0d);
  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -3px 6px rgba(0,0,0,.4),0 6px 14px rgba(0,0,0,.45)}
 .emo button{width:48px;height:48px;padding:0}
-.emo button.on{box-shadow:inset 0 0 0 2px var(--a1),0 0 18px rgba(255,196,92,.5)}
+.emo button.on{box-shadow:inset 0 0 0 2px var(--a1),0 0 18px rgba(255,75,85,.5)}
 .react button{width:48px;height:48px}
 .emo button::after{display:none}
 .emo button:hover{transform:translateY(-3px) scale(1.1)}
 .react{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02))}
 #queueList button{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.04));box-shadow:inset 0 1px 0 rgba(255,255,255,.2);color:var(--text);text-shadow:none}
 #queueList button::after{display:none}
-.glass,.box,.ticket,.bar{background:linear-gradient(155deg,rgba(255,255,255,.11),rgba(255,255,255,.025) 38%,rgba(255,106,77,.06)),var(--noise-soft);
+.glass,.box,.ticket,.bar{background:linear-gradient(155deg,rgba(255,255,255,.11),rgba(255,255,255,.025) 38%,rgba(229,32,46,.06)),var(--noise-soft);
  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 16px 40px rgba(0,0,0,.4)}
 input,select{background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.32));box-shadow:inset 0 2px 7px rgba(0,0,0,.65),0 1px 0 rgba(255,255,255,.07)}
-.logo{background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.75),rgba(255,255,255,0) 38%),linear-gradient(135deg,#ffe48f,#ff9a4a 50%,#ff4f7b);
- box-shadow:inset 0 -8px 14px rgba(130,25,0,.45),inset 0 2px 0 rgba(255,255,255,.7),0 0 70px rgba(255,106,77,.55)}
+.logo{background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.75),rgba(255,255,255,0) 38%),linear-gradient(135deg,#ff6b73,#ff3b47 50%,#8f0f1e);
+ box-shadow:inset 0 -8px 14px rgba(110,0,10,.45),inset 0 2px 0 rgba(255,255,255,.7),0 0 70px rgba(229,32,46,.55)}
 .seat .back{background:repeating-linear-gradient(90deg,rgba(0,0,0,.2) 0 3px,transparent 3px 8px),linear-gradient(180deg,#b02a3d,#661428 55%,#2f0911);
  box-shadow:inset 0 2px 0 rgba(255,255,255,.32),inset 0 -10px 14px rgba(0,0,0,.4),0 12px 22px rgba(0,0,0,.55)}
 .seat.empty .back{background:rgba(255,255,255,.07);box-shadow:none}
-.status{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0)),rgba(24,16,12,.95)}
+.status{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0)),rgba(20,8,10,.95)}
 
-/* ===== v6: 泻芯屑锌邪泻褌薪褘泄 褉械卸懈屑 泻邪泻 胁 Rave ===== */
+/* ===== v6: \43a \43e \43c \43f \430 \43a \442 \43d \44b \439  \440 \435 \436 \438 \43c  \43a \430 \43a  \432  Rave ===== */
 body.in{padding:0;overflow:hidden;height:100dvh}
 body.in .wrap{max-width:900px;height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .roomonly{display:flex;flex-direction:column;flex:1;min-height:0}
@@ -170,10 +171,10 @@ body.in .wrap{max-width:900px;height:100dvh;display:flex;flex-direction:column;p
 #roomLabel{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #modeLabel{font-size:11px}
 .stack{display:flex;align-items:center;flex:none;margin:0 2px 0 4px}
-.mini{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:17px;border:2px solid #120e16;margin-left:-9px;position:relative;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.mini{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:17px;border:2px solid #140809;margin-left:-9px;position:relative;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .mini:first-child{margin-left:0}
 .mini.me{box-shadow:0 0 0 2px var(--a1);cursor:pointer;z-index:2}
-.mini.own::after{content:"馃憫";position:absolute;top:-10px;right:-5px;font-size:11px}
+.mini.own::after{content:"\1f451 ";position:absolute;top:-10px;right:-5px;font-size:11px}
 .tools{display:flex;gap:6px;flex:none}
 .roomonly .ib{width:34px;height:34px;padding:0;border-radius:50%;font-size:16px;display:grid;place-items:center;flex:none}
 .roomonly #playerBox{border-radius:0;border-width:0;box-shadow:none;animation:none;flex:none}
@@ -185,7 +186,7 @@ body.in .wrap{max-width:900px;height:100dvh;display:flex;flex-direction:column;p
 .sheet{position:fixed;inset:0;z-index:70;display:none}
 .sheet.open{display:block}
 .sheet .bk{position:absolute;inset:0;background:rgba(0,0,0,.62)}
-.sheet .pn{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;max-height:84dvh;overflow:auto;background:linear-gradient(180deg,#1d1522,#100c14);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:14px 14px calc(env(safe-area-inset-bottom) + 16px);animation:up .22s ease-out}
+.sheet .pn{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;max-height:84dvh;overflow:auto;background:linear-gradient(180deg,#1c0b0e,#0e0607);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:14px 14px calc(env(safe-area-inset-bottom) + 16px);animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .sh h2{margin:0}
@@ -193,6 +194,8 @@ body.in .wrap{max-width:900px;height:100dvh;display:flex;flex-direction:column;p
 .sheet #settings{display:none}
 .status{bottom:auto;top:calc(env(safe-area-inset-top) + 62px);transform:translateY(-12px)}
 .status.show{transform:none}
+button.danger{color:#ff7b84;text-shadow:none;background:linear-gradient(180deg,rgba(255,255,255,.16) 0,rgba(255,255,255,0) 50%),var(--noise),linear-gradient(115deg,#5a0b15,#2a0509);background-blend-mode:normal,overlay,normal;box-shadow:inset 0 0 0 1px rgba(255,75,85,.6),0 8px 20px rgba(0,0,0,.5)}
+h1{background-image:linear-gradient(90deg,#ff6b73,#ff2d3d,#c4121f,#ff6b73)}
 </style>
 </head>
 <body>
@@ -200,42 +203,7 @@ body.in .wrap{max-width:900px;height:100dvh;display:flex;flex-direction:column;p
 <div id="err" style="display:none;background:#a13a4d;color:#fff;padding:10px 12px;border-radius:10px;margin-bottom:12px;font-size:13px;word-break:break-all"></div>
 
 <section class="hero lobbyonly">
-  <div class="tick"><span>鈽� 袩袪袝袦鞋袝袪袗 鈽� 小袝袚袨袛袧携 袙 袣袠袧袨袟袗袥袝 鈽� 孝袪袠 袦袝小孝袗 鈽� 小袠袧啸袪袨袧袧蝎袡 袩袨袣袗袟 鈽� 袩袨袩袣袨袪袧 袙袣袥挟效衼袧 鈽� 袘袠袥袝孝蝎 袘袝小袩袥袗孝袧袨 鈽�</span></div>
+  <div class="tick"><span>&#9733; &#1055;&#1056;&#1045;&#1052;&#1068;&#1045;&#1056;&#1040; &#9733; &#1057;&#1045;&#1043;&#1054;&#1044;&#1053;&#1071; &#1042; &#1050;&#1048;&#1053;&#1054;&#1047;&#1040;&#1051;&#1045; &#9733; &#1058;&#1056;&#1048; &#1052;&#1045;&#1057;&#1058;&#1040; &#9733; &#1057;&#1048;&#1053;&#1061;&#1056;&#1054;&#1053;&#1053;&#1067;&#1049; &#1055;&#1054;&#1050;&#1040;&#1047; &#9733; &#1055;&#1054;&#1055;&#1050;&#1054;&#1056;&#1053; &#1042;&#1050;&#1051;&#1070;&#1063;&#1025;&#1053; &#9733; &#1041;&#1048;&#1051;&#1045;&#1058;&#1067; &#1041;&#1045;&#1057;&#1055;&#1051;&#1040;&#1058;&#1053;&#1054; &#9733;</span></div>
   <div class="logo"><i></i></div>
   <h1>Watch Together</h1>
-  <p class="tag">袣懈薪芯蟹邪谢 写谢褟 写褉褍蟹械泄. 小屑芯褌褉懈褌械 褋懈薪褏褉芯薪薪芯, 谐写械 斜褘 胁褘 薪懈 斜褘谢懈.</p>
-  <div class="ticket">
-    <div class="lbl">袘懈谢械褌 胁 泻芯屑薪邪褌褍</div>
-    <div class="col">
-      <input id="roomInput" placeholder="袣芯写 泻芯屑薪邪褌褘" autocapitalize="off">
-      <input id="pwInput" type="password" placeholder="袩邪褉芯谢褜 (薪械芯斜褟蟹邪褌械谢褜薪芯)" autocomplete="off">
-      <button id="joinBtn">袙芯泄褌懈</button>
-      <button id="createBtn" class="secondary">小芯蟹写邪褌褜 泻芯屑薪邪褌褍</button>
-    </div>
-    <div class="perf"></div>
-    <div class="feat"><span>小懈薪褏褉芯薪薪芯</span><span>效邪褌 懈 褉械邪泻褑懈懈</span><span>袛芯 3 褔械谢芯胁械泻</span></div>
-  </div>
-</section>
-
-<div class="roomonly">
-  <div class="bar">
-    <div id="roomInfo"><span id="roomLabel">袣芯屑薪邪褌邪 薪械 胁褘斜褉邪薪邪</span><span id="modeLabel"></span></div>
-    <div id="usersLabel" class="stack"></div>
-    <div class="tools">
-      <button class="ib secondary" data-open="add" title="袛芯斜邪胁懈褌褜 胁懈写械芯">锛�</button>
-      <button id="syncBtn" class="ib secondary" title="小懈薪褏褉芯薪懈蟹懈褉芯胁邪褌褜 屑械薪褟">鉄�</button>
-      <button id="copyBtn" class="ib secondary" title="袩褉懈谐谢邪褋懈褌褜">馃敆</button>
-      <button class="ib secondary" data-open="menu" title="袦械薪褞">鈰�</button>
-    </div>
-  </div>
-
-  <div id="playerBox">
-    <div id="empty">袧邪卸屑懈褌械 锛�, 褔褌芯斜褘 胁褘斜褉邪褌褜 胁懈写械芯</div>
-    <div id="youtubePlayer"></div>
-    <video id="mp4Player" controls playsinline></video>
-    <iframe id="embedFrame" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
-  </div>
-
-  <div class="chat">
-    <div id="chatBox"></div>
-    <
+  <p class="tag">&#1050;&#1080;&#1085;&#1086;&#1079;&#1072;&#1083; &#1076;&#1083;&#1103; &#1076;&#1088;&#1091;&#1079;&#1077;&#1081;. &#1057;&#1084;&#1086;&#1090;&#1088;&#1080;&#1090;&#1077; &#1089;&#1080;&#1085;&#1093;&#1088;&#1086;&#1085;&#1085;&#1086;, &#1075;&#1076;&#1077; &#1073;&#1099; &#1074;&#1099; &#1085;&#1080; &#1073;&#1099;&#1083
