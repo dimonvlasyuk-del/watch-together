@@ -2,7 +2,10 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0b14">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <title>Watch Together</title>
 <style>
 :root{color-scheme:dark}
@@ -11,28 +14,38 @@ body{margin:0;background:#0c0b14;color:#f7f5ff;font-family:Arial,sans-serif;min-
 .wrap{max-width:850px;margin:0 auto}
 header{text-align:center;margin:18px 0 25px}
 h1{font-size:30px;margin:0 0 8px}
+h2{font-size:16px;margin:0 0 10px}
 .sub{color:#aaa5bd}
 .panel{background:#171522;border:1px solid #302b43;border-radius:18px;padding:18px;margin-bottom:16px}
 .row{display:flex;gap:10px;flex-wrap:wrap}
-input,button{font:inherit;border-radius:11px;padding:13px;border:1px solid #39334f}
-input{background:#0f0e18;color:white;min-width:0;flex:1}
+input,button,select{font:inherit;border-radius:11px;padding:13px;border:1px solid #39334f}
+input,select{background:#0f0e18;color:white;min-width:0;flex:1}
 button{background:#7957ed;color:white;border:0;font-weight:bold;cursor:pointer}
 button.secondary{background:#302b43}
-button:disabled{opacity:.5}
+button.danger{background:#a13a4d}
 #playerBox{width:100%;aspect-ratio:16/9;background:#050509;border-radius:14px;overflow:hidden;position:relative}
 #playerBox iframe,#mp4Player{width:100%;height:100%;border:0}
 #mp4Player{display:none;background:#000}
+#embedFrame{display:none}
 #empty{position:absolute;inset:0;display:grid;place-items:center;color:#aaa5bd;text-align:center;padding:20px}
 .small{font-size:13px;color:#aaa5bd;margin-top:10px;line-height:1.5}
 .status{color:#c3b6ff;margin-top:10px;min-height:18px}
-.tabs{display:flex;gap:8px;margin-bottom:12px}
-.tabs button{flex:1}
-.tabs button.active{background:#9a7cff}
 #roomInfo{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#c3b6ff}
-.users{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.users{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
 .u{display:flex;align-items:center;gap:7px;background:#0f0e18;border:1px solid #302b43;border-radius:999px;padding:3px 12px 3px 3px;font-size:14px;color:#f7f5ff}
+.u.me{cursor:pointer;border-color:#7957ed}
 .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:18px}
-#embedFrame{display:none}
+.box{display:none;margin-top:12px;padding-top:12px;border-top:1px solid #302b43}
+.emo{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.emo button{background:#0f0e18;font-size:20px;padding:6px 10px;border:1px solid #302b43}
+.emo button.on{border-color:#9a7cff}
+#chatBox{height:170px;overflow-y:auto;background:#0f0e18;border-radius:11px;padding:10px;margin-bottom:10px;font-size:14px;line-height:1.5}
+#chatBox .sys{color:#8c87a3;font-style:italic}
+#queueList div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #302b43;font-size:14px;word-break:break-all}
+#queueList button{padding:2px 9px;background:#302b43}
+.fl{position:absolute;bottom:8px;font-size:34px;pointer-events:none;z-index:5;animation:fl 2.6s ease-out forwards}
+.fl small{display:block;font-size:11px;text-align:center;color:#fff;text-shadow:0 0 4px #000}
+@keyframes fl{to{transform:translateY(-220px);opacity:0}}
 @media(max-width:520px){body{padding:12px}h1{font-size:25px}.panel{padding:14px}}
 </style>
 </head>
@@ -43,19 +56,35 @@ button:disabled{opacity:.5}
 <section class="panel">
   <div class="row">
     <input id="roomInput" placeholder="Код комнаты">
+    <input id="pwInput" type="password" placeholder="Пароль (необязательно)" autocomplete="off">
     <button id="joinBtn">Войти</button>
     <button id="createBtn" class="secondary">Создать комнату</button>
   </div>
-  <div id="roomInfo" style="margin-top:13px"><span id="roomLabel">Комната не выбрана</span><div id="usersLabel" class="users">Участников: 0/3</div></div>
-  <div class="small">Создай комнату и отправь другу ссылку-приглашение. В комнате может быть до 3 человек.</div>
+  <div id="roomInfo" style="margin-top:13px"><span id="roomLabel">Комната не выбрана</span><span id="modeLabel"></span></div>
+  <div id="usersLabel" class="users"></div>
+  <div id="profile" class="box">
+    <input id="nameInput" maxlength="16" placeholder="Твоё имя">
+    <div id="emoList" class="emo"></div>
+    <button id="saveProfile">Сохранить</button>
+  </div>
+  <div id="settings" class="box">
+    <h2>Настройки комнаты (только для создателя)</h2>
+    <div class="row">
+      <select id="modeSel"><option value="all">Управляют все</option><option value="owner">Управляет только создатель</option></select>
+      <input id="newPw" type="password" placeholder="Новый пароль (пусто = убрать)" autocomplete="off">
+    </div>
+    <div class="row" style="margin-top:10px"><button id="saveSettings">Применить</button><button id="closeBtn" class="danger">Закрыть комнату</button></div>
+  </div>
+  <div class="small">Создай комнату и отправь другу ссылку-приглашение. В комнате до 3 человек. Нажми на своё имя, чтобы сменить имя и аватар.</div>
 </section>
 
 <section class="panel">
   <div class="row">
     <input id="videoUrl" placeholder="Ссылка: YouTube, MP4, WebM, m3u8, Vimeo, Rutube…">
     <button id="loadBtn">Загрузить</button>
+    <button id="queueBtn" class="secondary">В очередь</button>
   </div>
-  <div class="small">Полная синхронизация: YouTube и прямые ссылки на видеофайлы (MP4, WebM, m3u8). Vimeo, Rutube, Dailymotion и VK открываются у всех, но без синхронизации. Netflix, Кинопоиск и подобные сервисы не встраиваются.</div>
+  <div class="small">Полная синхронизация: YouTube и прямые ссылки на видеофайлы (MP4, WebM, m3u8). Vimeo, Rutube, Dailymotion и VK открываются без синхронизации. Netflix, Кинопоиск и подобные не встраиваются.</div>
   <div id="status" class="status">Сначала войди в комнату.</div>
 </section>
 
@@ -66,10 +95,24 @@ button:disabled{opacity:.5}
     <video id="mp4Player" controls playsinline></video>
     <iframe id="embedFrame" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
   </div>
-  <div class="row" style="margin-top:13px">
+  <div id="reactRow" class="emo" style="margin-top:12px"></div>
+  <div class="row">
+    <button id="syncBtn">⟳ Синхронизировать меня</button>
     <button id="copyBtn" class="secondary">Скопировать приглашение</button>
-    <button id="leaveBtn" class="secondary">Выйти из комнаты</button>
+    <button id="leaveBtn" class="secondary">Выйти</button>
   </div>
+</section>
+
+<section class="panel">
+  <h2>Очередь</h2>
+  <div id="queueList" class="small">Пока пусто.</div>
+  <div class="row" style="margin-top:10px"><button id="nextBtn" class="secondary">⏭ Следующее</button></div>
+</section>
+
+<section class="panel">
+  <h2>Чат</h2>
+  <div id="chatBox"></div>
+  <div class="row"><input id="chatInput" maxlength="300" placeholder="Сообщение"><button id="chatSend">Отправить</button></div>
 </section>
 </div>
 
@@ -77,107 +120,116 @@ button:disabled{opacity:.5}
 <script>
 (() => {
   const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const socket = io();
-  let room = "";
-  let me = null;
-  let hls = null;
-  let yt = null;
-  let ytReady = false;
-  let apiLoading = false;
-  let currentUrl = "";
-  let applyingRemote = false;
-  let syncTimer = null;
+  let room = "", roomPw = "", me = null, avatars = [], pickAvatar = 0;
+  let yt = null, ytReady = false, apiLoading = false, hls = null;
+  let currentUrl = "", applying = false, off = 0, S = { time: 0, paused: true, at: 0 };
 
-  function renderUsers(list) {
-    $("usersLabel").innerHTML = list.map(u =>
-      '<span class="u"><span class="av" style="background:' + u.color + '">' + u.emoji + '</span>' +
-      u.name + (me && u.id === me.id ? " (ты)" : "") + '</span>'
-    ).join("") + '<span class="small" style="margin:0">' + list.length + '/3</span>';
+  let ownerKey = localStorage.getItem("wt-owner");
+  if (!ownerKey) {
+    ownerKey = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("");
+    localStorage.setItem("wt-owner", ownerKey);
   }
-  function status(message) { $("status").textContent = message; }
-  function roomCode() {
-    return Math.random().toString(36).slice(2, 8).toUpperCase();
+
+  const status = m => { $("status").textContent = m; };
+  const serverNow = () => Date.now() + off;
+  const target = () => S.paused ? S.time : S.time + (serverNow() - S.at) / 1000;
+
+  /* ---------- часы сервера ---------- */
+  async function syncClock() {
+    let best = 1e9;
+    for (let i = 0; i < 5; i++) {
+      await new Promise(ok => {
+        const t0 = Date.now();
+        socket.emit("time", s => { const t1 = Date.now(), rtt = t1 - t0; if (rtt < best) { best = rtt; off = s - (t0 + t1) / 2; } ok(); });
+      });
+    }
   }
-  function joinRoom(code) {
-    code = String(code || "").trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0,40);
+
+  /* ---------- комната ---------- */
+  function sendJoin() {
+    socket.emit("join-room", { room, password: roomPw, ownerKey,
+      avatar: localStorage.getItem("wt-avatar"), name: localStorage.getItem("wt-name") || "" });
+  }
+  function joinRoom(code, create) {
+    code = String(code || "").trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 40);
     if (!code) { status("Введи код комнаты."); return; }
-    room = code;
+    room = code; roomPw = $("pwInput").value;
     $("roomInput").value = code;
     $("roomLabel").textContent = "Комната: " + code;
-    socket.emit("join-room", { room: code, avatar: localStorage.getItem("wt-avatar") });
-    const u = new URL(location.href);
-    u.searchParams.set("room", code);
-    history.replaceState({}, "", u);
+    sendJoin();
+    const u = new URL(location.href); u.searchParams.set("room", code); history.replaceState({}, "", u);
     status("Подключаемся к комнате…");
   }
-  $("createBtn").onclick = () => {
-    const code = roomCode();
-    joinRoom(code);
-  };
+  function resetUi(msg) {
+    room = ""; currentUrl = ""; me = null;
+    if (hls) { hls.destroy(); hls = null; }
+    $("roomLabel").textContent = "Комната не выбрана"; $("modeLabel").textContent = "";
+    $("usersLabel").innerHTML = "";
+    $("empty").style.display = "grid"; $("youtubePlayer").style.display = "none";
+    const v = $("mp4Player"); v.pause(); v.removeAttribute("src"); v.style.display = "none";
+    $("embedFrame").style.display = "none"; $("embedFrame").removeAttribute("src");
+    if (yt && yt.pauseVideo) yt.pauseVideo();
+    ["profile", "settings"].forEach(i => $(i).style.display = "none");
+    $("queueList").textContent = "Пока пусто.";
+    status(msg);
+    const u = new URL(location.href); u.searchParams.delete("room"); history.replaceState({}, "", u);
+  }
+  $("createBtn").onclick = () => joinRoom($("roomInput").value || Math.random().toString(36).slice(2, 8).toUpperCase());
   $("joinBtn").onclick = () => joinRoom($("roomInput").value);
-  $("roomInput").addEventListener("keydown", e => { if(e.key==="Enter") joinRoom($("roomInput").value); });
+  $("roomInput").addEventListener("keydown", e => { if (e.key === "Enter") joinRoom($("roomInput").value); });
 
+  function renderUsers(list) {
+    $("usersLabel").innerHTML = list.map(u => {
+      const mine = me && u.id === me.id;
+      return '<span class="u' + (mine ? " me" : "") + '" ' + (mine ? 'id="meChip"' : "") + '><span class="av" style="background:' + u.color + '">' + u.emoji + '</span>' +
+        esc(u.name) + (u.owner ? " 👑" : "") + (mine ? " (ты)" : "") + "</span>";
+    }).join("") + '<span class="small" style="margin:0">' + list.length + "/3</span>";
+    const chip = $("meChip");
+    if (chip) chip.onclick = () => { const b = $("profile"); b.style.display = b.style.display === "block" ? "none" : "block"; fillProfile(); };
+    $("settings").style.display = me && me.owner ? "block" : "none";
+  }
+  function fillProfile() {
+    if (!me) return;
+    $("nameInput").value = me.name; pickAvatar = me.avatar;
+    $("emoList").innerHTML = avatars.map((e, i) => '<button class="' + (i === pickAvatar ? "on" : "") + '" data-i="' + i + '">' + e + "</button>").join("");
+    $("emoList").querySelectorAll("button").forEach(b => b.onclick = () => { pickAvatar = +b.dataset.i; fillProfile(); $("nameInput").value = $("nameInput").value; });
+  }
+  $("saveProfile").onclick = () => {
+    const name = $("nameInput").value.trim();
+    localStorage.setItem("wt-name", name); localStorage.setItem("wt-avatar", pickAvatar);
+    socket.emit("profile", { name, avatar: pickAvatar });
+    $("profile").style.display = "none";
+  };
+  function renderMode(mode, locked) {
+    $("modeLabel").textContent = (mode === "owner" ? "Управляет создатель" : "Управляют все") + (locked ? " 🔒" : "");
+    $("modeSel").value = mode;
+  }
+  $("saveSettings").onclick = () => {
+    const d = { mode: $("modeSel").value };
+    if ($("newPw").value !== "") d.password = $("newPw").value;
+    else if (document.activeElement === $("newPw")) d.password = "";
+    socket.emit("settings", d); $("newPw").value = "";
+  };
+  $("closeBtn").onclick = () => { if (confirm("Закрыть комнату для всех?")) socket.emit("close-room"); };
+
+  /* ---------- источники видео ---------- */
   function youtubeId(url) {
     try {
       const u = new URL(url);
       if (u.hostname.includes("youtu.be")) return u.pathname.split("/").filter(Boolean)[0] || "";
       if (u.hostname.includes("youtube.com") || u.hostname.includes("youtube-nocookie.com")) {
         if (u.searchParams.get("v")) return u.searchParams.get("v");
-        const p = u.pathname.split("/").filter(Boolean);
-        const i = p.findIndex(x => ["embed","shorts","live"].includes(x));
-        if (i >= 0) return p[i+1] || "";
+        const p = u.pathname.split("/").filter(Boolean), i = p.findIndex(x => ["embed", "shorts", "live"].includes(x));
+        if (i >= 0) return p[i + 1] || "";
       }
-    } catch(e) {}
+    } catch (e) {}
     return "";
   }
-
-  function loadYouTubeApi(callback) {
-    if (window.YT && window.YT.Player) { callback(); return; }
-    window.onYouTubeIframeAPIReady = callback;
-    if (!apiLoading) {
-      apiLoading = true;
-      const s = document.createElement("script");
-      s.src = "https://www.youtube.com/iframe_api";
-      document.head.appendChild(s);
-    }
-  }
-
-  function showYouTube(id, startAt=0, autoplay=false) {
-    $("empty").style.display = "none";
-    $("mp4Player").style.display = "none";
-    $("youtubePlayer").style.display = "block";
-    loadYouTubeApi(() => {
-      if (!yt) {
-        yt = new YT.Player("youtubePlayer", {
-          width:"100%", height:"100%", videoId:id,
-          playerVars:{playsinline:1, rel:0, origin:location.origin, start:Math.floor(startAt)},
-          events:{
-            onReady: () => {
-              ytReady = true;
-              if (autoplay) yt.playVideo();
-              startSyncTimer();
-            },
-            onStateChange: event => {
-              if (applyingRemote) return;
-              if (event.data === YT.PlayerState.PLAYING || event.data === YT.PlayerState.PAUSED) {
-                sendPlayback(event.data === YT.PlayerState.PAUSED);
-              }
-            },
-            onError: () => status("YouTube не разрешает встроенное воспроизведение этого ролика.")
-          }
-        });
-      } else {
-        yt.loadVideoById({videoId:id, startSeconds:Math.floor(startAt)});
-        if (!autoplay) yt.pauseVideo();
-      }
-    });
-  }
-
   function embedSrc(url) {
     try {
-      const u = new URL(url);
-      const h = u.hostname.replace(/^www\./, "");
-      let m;
+      const u = new URL(url), h = u.hostname.replace(/^www\./, ""); let m;
       if (h === "vimeo.com" && (m = u.pathname.match(/\/(\d+)/))) return "https://player.vimeo.com/video/" + m[1];
       if (h === "rutube.ru" && (m = u.pathname.match(/\/video\/(\w+)/))) return "https://rutube.ru/play/embed/" + m[1];
       if (h === "dailymotion.com" && (m = u.pathname.match(/\/video\/(\w+)/))) return "https://www.dailymotion.com/embed/video/" + m[1];
@@ -186,54 +238,64 @@ button:disabled{opacity:.5}
     return "";
   }
   const isEmbed = url => !!url && !youtubeId(url) && !!embedSrc(url);
+  const loadScript = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
 
-  function loadScript(src) {
-    return new Promise((ok, fail) => {
-      const s = document.createElement("script");
-      s.src = src; s.onload = ok; s.onerror = fail;
-      document.head.appendChild(s);
+  function loadYouTubeApi(cb) {
+    if (window.YT && window.YT.Player) { cb(); return; }
+    window.onYouTubeIframeAPIReady = cb;
+    if (!apiLoading) { apiLoading = true; loadScript("https://www.youtube.com/iframe_api"); }
+  }
+  function showYouTube(id, startAt, autoplay) {
+    $("youtubePlayer").style.display = "block";
+    loadYouTubeApi(() => {
+      if (!yt) {
+        yt = new YT.Player("youtubePlayer", {
+          width: "100%", height: "100%", videoId: id,
+          playerVars: { playsinline: 1, rel: 0, origin: location.origin, start: Math.floor(startAt) },
+          events: {
+            onReady: () => { ytReady = true; if (autoplay) yt.playVideo(); },
+            onStateChange: e => {
+              if (applying) return;
+              if (e.data === YT.PlayerState.PLAYING) sendControl("play");
+              else if (e.data === YT.PlayerState.PAUSED) sendControl("pause");
+              else if (e.data === YT.PlayerState.ENDED) socket.emit("ended", currentUrl);
+            },
+            onError: () => status("YouTube не разрешает встроенное воспроизведение этого ролика.")
+          }
+        });
+      } else {
+        yt.loadVideoById({ videoId: id, startSeconds: Math.floor(startAt) });
+        if (!autoplay) yt.pauseVideo();
+      }
     });
   }
-
-  function displayVideo(url, startAt=0, autoplay=false) {
+  function displayVideo(url, startAt = 0, autoplay = false) {
     currentUrl = url;
-    const id = youtubeId(url);
-    const v = $("mp4Player");
-    const frame = $("embedFrame");
+    const id = youtubeId(url), v = $("mp4Player"), frame = $("embedFrame");
     $("empty").style.display = "none";
     if (hls) { hls.destroy(); hls = null; }
-
     if (id) {
       v.pause(); v.style.display = "none"; frame.style.display = "none"; frame.removeAttribute("src");
-      showYouTube(id, startAt, autoplay);
-      status("Видео YouTube загружено.");
-      return;
+      showYouTube(id, startAt, autoplay); status("Видео YouTube загружено."); return;
     }
-
     $("youtubePlayer").style.display = "none";
     if (yt && yt.pauseVideo) yt.pauseVideo();
-
     const embed = embedSrc(url);
     if (embed) {
-      v.pause(); v.style.display = "none";
-      frame.src = embed; frame.style.display = "block";
-      status("Это видео открыто без синхронизации: Play нужно нажимать всем вместе.");
-      return;
+      v.pause(); v.style.display = "none"; frame.src = embed; frame.style.display = "block";
+      status("Это видео открыто без синхронизации: Play нужно нажимать всем вместе."); return;
     }
-
     frame.style.display = "none"; frame.removeAttribute("src");
     v.style.display = "block";
-    const seek = () => { if (startAt > 0) v.currentTime = startAt; };
-    const start = () => { if (autoplay) v.play().catch(() => status("Нажми Play на плеере — браузер блокирует автозапуск.")); };
-    v.addEventListener("loadedmetadata", () => { seek(); start(); }, { once: true });
-
+    v.addEventListener("loadedmetadata", () => {
+      if (startAt > 0) v.currentTime = startAt;
+      if (autoplay) v.play().catch(() => status("Нажми Play на плеере — браузер блокирует автозапуск."));
+    }, { once: true });
     if (/\.m3u8(\?|$)/i.test(url) && !v.canPlayType("application/vnd.apple.mpegurl")) {
       loadScript("https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js")
         .then(() => { hls = new Hls(); hls.loadSource(url); hls.attachMedia(v); })
         .catch(() => status("Не удалось загрузить поддержку m3u8."));
-    } else {
-      v.src = url;
-    }
+    } else v.src = url;
     status("Видео загружено.");
   }
   $("mp4Player").addEventListener("error", () => {
@@ -241,120 +303,89 @@ button:disabled{opacity:.5}
       status("Не удалось воспроизвести. Нужна прямая ссылка на видеофайл (.mp4, .webm, .m3u8), а не страница сайта.");
   });
 
-  $("loadBtn").onclick = () => {
-    const url = $("videoUrl").value.trim();
-    if (!url) { status("Сначала вставь ссылку."); return; }
-    if (!room) { status("Сначала создай комнату или войди в неё."); return; }
-    try { new URL(url); } catch (e) { status("Это не похоже на ссылку."); return; }
-    displayVideo(url, 0, false);
-    socket.emit("set-video", url);
-  };
-  $("videoUrl").addEventListener("keydown", e => { if(e.key==="Enter") $("loadBtn").click(); });
-
-  function localTime() {
-    if (currentUrl && youtubeId(currentUrl) && yt && ytReady) return yt.getCurrentTime() || 0;
-    return $("mp4Player").currentTime || 0;
+  /* ---------- синхронизация ---------- */
+  const localTime = () => youtubeId(currentUrl) && yt && ytReady ? (yt.getCurrentTime() || 0) : ($("mp4Player").currentTime || 0);
+  function sendControl(action) {
+    if (!room || applying || !currentUrl || isEmbed(currentUrl)) return;
+    const time = localTime();
+    S = { time, paused: action === "pause" ? true : action === "play" ? false : S.paused, at: serverNow() };
+    socket.emit("control", { action, time });
   }
-  function sendPlayback(paused) {
-    if (!room || applyingRemote || !currentUrl || isEmbed(currentUrl)) return;
-    socket.emit("playback", { currentTime: localTime(), paused });
-  }
-  function startSyncTimer() {
-    if (syncTimer) clearInterval(syncTimer);
-    syncTimer = setInterval(() => {
-      if (!currentUrl || !room || applyingRemote || isEmbed(currentUrl)) return;
-      const paused = youtubeId(currentUrl) && yt && ytReady
-        ? yt.getPlayerState() !== 1
-        : $("mp4Player").paused;
-      if (!paused) sendPlayback(false);
-    }, 2500);
-  }
+  const v0 = $("mp4Player");
+  v0.addEventListener("play", () => sendControl("play"));
+  v0.addEventListener("pause", () => sendControl("pause"));
+  v0.addEventListener("seeked", () => sendControl("seek"));
+  v0.addEventListener("ended", () => { if (room && !applying) socket.emit("ended", currentUrl); });
 
-  $("mp4Player").addEventListener("play", () => sendPlayback(false));
-  $("mp4Player").addEventListener("pause", () => sendPlayback(true));
-  $("mp4Player").addEventListener("seeked", () => sendPlayback(!$("mp4Player").paused));
-
-  function applyPlayback(data) {
-    if (!currentUrl || !data || isEmbed(currentUrl)) return;
-    applyingRemote = true;
-    const t = Math.max(0, Number(data.currentTime) || 0);
-    if (youtubeId(currentUrl) && yt && ytReady) {
-      const now = yt.getCurrentTime() || 0;
-      if (Math.abs(now - t) > 1.5) yt.seekTo(t, true);
-      if (data.paused) yt.pauseVideo(); else yt.playVideo();
-    } else {
-      const v = $("mp4Player");
-      if (v.src) {
-        if (Math.abs((v.currentTime || 0) - t) > 1.5) v.currentTime = t;
-        if (data.paused) v.pause(); else v.play().catch(() => status("Нажми Play на плеере — браузер блокирует автозапуск."));
+  function applyHard() {
+    if (!currentUrl || isEmbed(currentUrl)) return;
+    applying = true;
+    const t = target();
+    if (youtubeId(currentUrl)) {
+      if (yt && ytReady) {
+        if (Math.abs(yt.getCurrentTime() - t) > 0.7) yt.seekTo(t, true);
+        S.paused ? yt.pauseVideo() : yt.playVideo();
       }
+    } else if (v0.getAttribute("src") || hls) {
+      if (Math.abs(v0.currentTime - t) > 0.7) v0.currentTime = t;
+      S.paused ? v0.pause() : v0.play().catch(() => status("Нажми Play на плеере — браузер блокирует автозапуск."));
     }
-    setTimeout(() => { applyingRemote = false; }, 500);
+    setTimeout(() => { applying = false; }, 700);
+  }
+  setInterval(() => {
+    if (!room || !currentUrl || isEmbed(currentUrl) || applying) return;
+    const isYt = !!youtubeId(currentUrl);
+    if (isYt ? !(yt && ytReady) : (v0.readyState < 2 || v0.ended)) return;
+    const t = target(), cur = localTime();
+    const playing = isYt ? [1, 3].includes(yt.getPlayerState()) : !v0.paused;
+    if (playing === S.paused || Math.abs(cur - t) > (isYt ? 1.5 : 2)) { applyHard(); return; }
+    if (!isYt) { const d = cur - t; v0.playbackRate = Math.abs(d) > 0.3 ? (d < 0 ? 1.05 : 0.95) : 1; }
+  }, 1000);
+
+  function onVideo(st) {
+    S = { time: st.time, paused: st.paused, at: st.at };
+    renderQueue(st.queue || []);
+    if (st.videoUrl) displayVideo(st.videoUrl, target(), !S.paused);
   }
 
-  socket.on("connect", () => {
-    status("Соединение установлено.");
-    if (room) socket.emit("join-room", {room});
-  });
-  socket.on("disconnect", () => status("Соединение потеряно. Переподключаемся…"));
-  socket.on("room-error", msg => status(msg));
-  socket.on("room-state", state => {
-    me = state.me;
-    if (me) localStorage.setItem("wt-avatar", me.avatar);
-    renderUsers(state.users);
-    if (state.videoUrl) {
-      displayVideo(state.videoUrl, state.currentTime || 0, !state.paused);
-      if (state.paused) setTimeout(() => applyPlayback(state), 800);
-    }
-    status("Ты в комнате " + room + ". Отправь другу ссылку-приглашение.");
-  });
-  socket.on("room-users", renderUsers);
-  socket.on("room-full", max => {
-    room = "";
-    $("roomLabel").textContent = "Комната не выбрана";
-    status("Комната заполнена: максимум " + max + " человека.");
-    const u = new URL(location.href); u.searchParams.delete("room"); history.replaceState({}, "", u);
-  });
-  socket.on("video-changed", state => {
-    displayVideo(state.videoUrl, 0, false);
-    status("Другой участник загрузил видео.");
-  });
-  socket.on("playback", data => applyPlayback(data));
-
-  $("copyBtn").onclick = async () => {
-    if (!room) { status("Сначала войди в комнату."); return; }
-    const link = location.origin + location.pathname + "?room=" + encodeURIComponent(room);
+  /* ---------- загрузка и очередь ---------- */
+  async function checkLink(url) {
+    status("Проверяю ссылку…");
     try {
-      await navigator.clipboard.writeText(link);
-      status("Ссылка на комнату скопирована.");
-    } catch(e) {
-      prompt("Скопируй ссылку:", link);
-    }
-  };
-  $("leaveBtn").onclick = () => {
-    room = "";
-    currentUrl = "";
-    socket.disconnect();
-    socket.connect();
-    $("roomLabel").textContent = "Комната не выбрана";
-    $("usersLabel").textContent = "Участников: 0/3";
-    $("embedFrame").style.display = "none"; $("embedFrame").removeAttribute("src");
-    $("empty").style.display = "grid";
-    $("youtubePlayer").style.display = "none";
-    $("mp4Player").pause();
-    $("mp4Player").removeAttribute("src");
-    $("mp4Player").style.display = "none";
-    status("Ты вышел из комнаты.");
-    const u = new URL(location.href); u.searchParams.delete("room"); history.replaceState({}, "", u);
-  };
-
-  startSyncTimer();
-  const initialRoom = new URLSearchParams(location.search).get("room");
-  if (initialRoom) {
-    $("roomInput").value = initialRoom;
-    joinRoom(initialRoom);
+      const j = await (await fetch("/api/check?url=" + encodeURIComponent(url))).json();
+      if (!j.ok) { status("⚠ " + j.message); return false; }
+      if (j.message) status(j.message);
+      return true;
+    } catch (e) { status("Не удалось проверить ссылку, пробую как есть."); return true; }
   }
-})();
-</script>
-</body>
-</html>
+  async function getUrl() {
+    const url = $("videoUrl").value.trim();
+    if (!url) { status("Сначала вставь ссылку."); return ""; }
+    if (!room) { status("Сначала создай комнату или войди в неё."); return ""; }
+    return (await checkLink(url)) ? url : "";
+  }
+  $("loadBtn").onclick = async () => {
+    const url = await getUrl(); if (!url) return;
+    S = { time: 0, paused: true, at: serverNow() };
+    displayVideo(url, 0, false); socket.emit("set-video", url);
+  };
+  $("queueBtn").onclick = async () => { const url = await getUrl(); if (url) { socket.emit("queue-add", url); $("videoUrl").value = ""; } };
+  $("videoUrl").addEventListener("keydown", e => { if (e.key === "Enter") $("loadBtn").click(); });
+  $("nextBtn").onclick = () => room && socket.emit("queue-next");
+  function renderQueue(q) {
+    $("queueList").innerHTML = q.length ? q.map((u, i) => "<div><span>" + (i + 1) + ". " + esc(u.length > 70 ? u.slice(0, 67) + "…" : u) + '</span><button data-i="' + i + '">✕</button></div>').join("") : "Пока пусто.";
+    $("queueList").querySelectorAll("button").forEach(b => b.onclick = () => socket.emit("queue-remove", +b.dataset.i));
+  }
+
+  /* ---------- чат и реакции ---------- */
+  function addChat(html, cls) {
+    const box = $("chatBox"), d = document.createElement("div");
+    if (cls) d.className = cls; d.innerHTML = html; box.appendChild(d);
+    while (box.children.length > 100) box.firstChild.remove();
+    box.scrollTop = box.scrollHeight;
+  }
+  const sendChat = () => { const t = $("chatInput").value.trim(); if (t && room) { socket.emit("chat", t); $("chatInput").value = ""; } };
+  $("chatSend").onclick = sendChat;
+  $("chatInput").addEventListener("keydown", e => { if (e.key === "Enter") sendChat(); });
+  ["❤️", "😂", "😮", "👏", "🔥"].forEach(e => {
+    const b = document.createElement("button"); b.textConte
