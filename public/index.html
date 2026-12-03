@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="ru">
 <head>
@@ -206,4 +205,412 @@ h1{background-image:linear-gradient(90deg,#ff6b73,#ff2d3d,#c4121f,#ff6b73)}
   <div class="tick"><span>&#9733; &#1055;&#1056;&#1045;&#1052;&#1068;&#1045;&#1056;&#1040; &#9733; &#1057;&#1045;&#1043;&#1054;&#1044;&#1053;&#1071; &#1042; &#1050;&#1048;&#1053;&#1054;&#1047;&#1040;&#1051;&#1045; &#9733; &#1058;&#1056;&#1048; &#1052;&#1045;&#1057;&#1058;&#1040; &#9733; &#1057;&#1048;&#1053;&#1061;&#1056;&#1054;&#1053;&#1053;&#1067;&#1049; &#1055;&#1054;&#1050;&#1040;&#1047; &#9733; &#1055;&#1054;&#1055;&#1050;&#1054;&#1056;&#1053; &#1042;&#1050;&#1051;&#1070;&#1063;&#1025;&#1053; &#9733; &#1041;&#1048;&#1051;&#1045;&#1058;&#1067; &#1041;&#1045;&#1057;&#1055;&#1051;&#1040;&#1058;&#1053;&#1054; &#9733;</span></div>
   <div class="logo"><i></i></div>
   <h1>Watch Together</h1>
-  <p class="tag">&#1050;&#1080;&#1085;&#1086;&#1079;&#1072;&#1083; &#1076;&#1083;&#1103; &#1076;&#1088;&#1091;&#1079;&#1077;&#1081;. &#1057;&#1084;&#1086;&#1090;&#1088;&#1080;&#1090;&#1077; &#1089;&#1080;&#1085;&#1093;&#1088;&#1086;&#1085;&#1085;&#1086;, &#1075;&#1076;&#1077; &#1073;&#1099; &#1074;&#1099; &#1085;&#1080; &#1073;&#1099;&#1083
+  <p class="tag">&#1050;&#1080;&#1085;&#1086;&#1079;&#1072;&#1083; &#1076;&#1083;&#1103; &#1076;&#1088;&#1091;&#1079;&#1077;&#1081;. &#1057;&#1084;&#1086;&#1090;&#1088;&#1080;&#1090;&#1077; &#1089;&#1080;&#1085;&#1093;&#1088;&#1086;&#1085;&#1085;&#1086;, &#1075;&#1076;&#1077; &#1073;&#1099; &#1074;&#1099; &#1085;&#1080; &#1073;&#1099;&#1083;&#1080;.</p>
+  <div class="ticket">
+    <div class="lbl">&#1041;&#1080;&#1083;&#1077;&#1090; &#1074; &#1082;&#1086;&#1084;&#1085;&#1072;&#1090;&#1091;</div>
+    <div class="col">
+      <input id="roomInput" placeholder="&#1050;&#1086;&#1076; &#1082;&#1086;&#1084;&#1085;&#1072;&#1090;&#1099;" autocapitalize="off">
+      <input id="pwInput" type="password" placeholder="&#1055;&#1072;&#1088;&#1086;&#1083;&#1100; (&#1085;&#1077;&#1086;&#1073;&#1103;&#1079;&#1072;&#1090;&#1077;&#1083;&#1100;&#1085;&#1086;)" autocomplete="off">
+      <button id="joinBtn">&#1042;&#1086;&#1081;&#1090;&#1080;</button>
+      <button id="createBtn" class="secondary">&#1057;&#1086;&#1079;&#1076;&#1072;&#1090;&#1100; &#1082;&#1086;&#1084;&#1085;&#1072;&#1090;&#1091;</button>
+    </div>
+    <div class="perf"></div>
+    <div class="feat"><span>&#1057;&#1080;&#1085;&#1093;&#1088;&#1086;&#1085;&#1085;&#1086;</span><span>&#1063;&#1072;&#1090; &#1080; &#1088;&#1077;&#1072;&#1082;&#1094;&#1080;&#1080;</span><span>&#1044;&#1086; 3 &#1095;&#1077;&#1083;&#1086;&#1074;&#1077;&#1082;</span></div>
+  </div>
+</section>
+
+<div class="roomonly">
+  <div class="bar">
+    <div id="roomInfo"><span id="roomLabel">&#1050;&#1086;&#1084;&#1085;&#1072;&#1090;&#1072; &#1085;&#1077; &#1074;&#1099;&#1073;&#1088;&#1072;&#1085;&#1072;</span><span id="modeLabel"></span></div>
+    <div id="usersLabel" class="stack"></div>
+    <div class="tools">
+      <button class="ib secondary" data-open="add" title="&#1044;&#1086;&#1073;&#1072;&#1074;&#1080;&#1090;&#1100; &#1074;&#1080;&#1076;&#1077;&#1086;">&#65291;</button>
+      <button id="syncBtn" class="ib secondary" title="&#1057;&#1080;&#1085;&#1093;&#1088;&#1086;&#1085;&#1080;&#1079;&#1080;&#1088;&#1086;&#1074;&#1072;&#1090;&#1100; &#1084;&#1077;&#1085;&#1103;">&#10227;</button>
+      <button id="copyBtn" class="ib secondary" title="&#1055;&#1088;&#1080;&#1075;&#1083;&#1072;&#1089;&#1080;&#1090;&#1100;">&#128279;</button>
+      <button class="ib secondary" data-open="menu" title="&#1052;&#1077;&#1085;&#1102;">&#8943;</button>
+    </div>
+  </div>
+
+  <div id="playerBox">
+    <div id="empty">&#1053;&#1072;&#1078;&#1084;&#1080;&#1090;&#1077; &#65291;, &#1095;&#1090;&#1086;&#1073;&#1099; &#1074;&#1099;&#1073;&#1088;&#1072;&#1090;&#1100; &#1074;&#1080;&#1076;&#1077;&#1086;</div>
+    <div id="youtubePlayer"></div>
+    <video id="mp4Player" controls playsinline></video>
+    <iframe id="embedFrame" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+  </div>
+
+  <div class="chat">
+    <div id="chatBox"></div>
+    <div id="reactRow" class="emo react"></div>
+    <div class="row"><input id="chatInput" maxlength="300" placeholder="&#1057;&#1086;&#1086;&#1073;&#1097;&#1077;&#1085;&#1080;&#1077;"><button id="chatSend" class="ib" title="&#1054;&#1090;&#1087;&#1088;&#1072;&#1074;&#1080;&#1090;&#1100;">&#10148;</button></div>
+  </div>
+
+  <div id="sheet-add" class="sheet"><div class="bk"></div><div class="pn">
+    <div class="sh"><h2>&#1042;&#1080;&#1076;&#1077;&#1086;</h2><button class="x ib secondary">&#10005;</button></div>
+    <div class="row"><input id="videoUrl" placeholder="&#1057;&#1089;&#1099;&#1083;&#1082;&#1072;: YouTube, MP4, m3u8, Vimeo, Rutube&#8230;"></div>
+    <div class="row" style="margin-top:8px"><button id="loadBtn">&#1057;&#1084;&#1086;&#1090;&#1088;&#1077;&#1090;&#1100;</button><button id="queueBtn" class="secondary">&#1042; &#1086;&#1095;&#1077;&#1088;&#1077;&#1076;&#1100;</button></div>
+    <div class="small">&#1057; &#1089;&#1080;&#1085;&#1093;&#1088;&#1086;&#1085;&#1080;&#1079;&#1072;&#1094;&#1080;&#1077;&#1081;: YouTube &#1080; &#1087;&#1088;&#1103;&#1084;&#1099;&#1077; &#1092;&#1072;&#1081;&#1083;&#1099; (MP4, WebM, m3u8). &#1041;&#1077;&#1079; &#1085;&#1077;&#1105;: Vimeo, Rutube, Dailymotion, VK. Netflix &#1080; &#1050;&#1080;&#1085;&#1086;&#1087;&#1086;&#1080;&#1089;&#1082; &#1085;&#1077; &#1074;&#1089;&#1090;&#1088;&#1072;&#1080;&#1074;&#1072;&#1102;&#1090;&#1089;&#1103;.</div>
+    <h2 style="margin-top:16px">&#1054;&#1095;&#1077;&#1088;&#1077;&#1076;&#1100;</h2>
+    <div id="queueList" class="small">&#1055;&#1086;&#1082;&#1072; &#1087;&#1091;&#1089;&#1090;&#1086;.</div>
+    <div class="row" style="margin-top:8px"><button id="nextBtn" class="secondary">&#9197; &#1057;&#1083;&#1077;&#1076;&#1091;&#1102;&#1097;&#1077;&#1077;</button></div>
+  </div></div>
+
+  <div id="sheet-menu" class="sheet"><div class="bk"></div><div class="pn">
+    <div class="sh"><h2>&#1052;&#1077;&#1085;&#1102;</h2><button class="x ib secondary">&#10005;</button></div>
+    <div id="profile" class="box">
+      <div class="small" style="margin:0 0 8px">&#1058;&#1074;&#1086;&#1081; &#1087;&#1088;&#1086;&#1092;&#1080;&#1083;&#1100;</div>
+      <input id="nameInput" maxlength="16" placeholder="&#1058;&#1074;&#1086;&#1105; &#1080;&#1084;&#1103;">
+      <div id="emoList" class="emo"></div>
+      <button id="saveProfile">&#1057;&#1086;&#1093;&#1088;&#1072;&#1085;&#1080;&#1090;&#1100;</button>
+    </div>
+    <div id="settings" class="box">
+      <div class="small" style="margin:0 0 8px">&#1053;&#1072;&#1089;&#1090;&#1088;&#1086;&#1081;&#1082;&#1080; &#1082;&#1086;&#1084;&#1085;&#1072;&#1090;&#1099;</div>
+      <div class="row">
+        <select id="modeSel"><option value="all">&#1059;&#1087;&#1088;&#1072;&#1074;&#1083;&#1103;&#1102;&#1090; &#1074;&#1089;&#1077;</option><option value="owner">&#1059;&#1087;&#1088;&#1072;&#1074;&#1083;&#1103;&#1077;&#1090; &#1090;&#1086;&#1083;&#1100;&#1082;&#1086; &#1089;&#1086;&#1079;&#1076;&#1072;&#1090;&#1077;&#1083;&#1100;</option></select>
+        <input id="newPw" type="password" placeholder="&#1053;&#1086;&#1074;&#1099;&#1081; &#1087;&#1072;&#1088;&#1086;&#1083;&#1100; (&#1087;&#1091;&#1089;&#1090;&#1086; = &#1091;&#1073;&#1088;&#1072;&#1090;&#1100;)" autocomplete="off">
+      </div>
+      <div class="row" style="margin-top:8px"><button id="saveSettings">&#1055;&#1088;&#1080;&#1084;&#1077;&#1085;&#1080;&#1090;&#1100;</button><button id="closeBtn" class="danger">&#1047;&#1072;&#1082;&#1088;&#1099;&#1090;&#1100; &#1082;&#1086;&#1084;&#1085;&#1072;&#1090;&#1091;</button></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button id="leaveBtn" class="secondary">&#1042;&#1099;&#1081;&#1090;&#1080; &#1080;&#1079; &#1082;&#1086;&#1084;&#1085;&#1072;&#1090;&#1099;</button></div>
+  </div></div>
+</div>
+</div>
+<div class="cur l"></div><div class="cur r"></div>
+<div id="status" class="status"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const socket = io();
+  let room = "", roomPw = "", me = null, avatars = [], pickAvatar = 0;
+  let yt = null, ytReady = false, apiLoading = false, hls = null;
+  let currentUrl = "", applying = false, off = 0, S = { time: 0, paused: true, at: 0 };
+
+  let ownerKey = localStorage.getItem("wt-owner");
+  if (!ownerKey) {
+    ownerKey = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("");
+    localStorage.setItem("wt-owner", ownerKey);
+  }
+
+  const status = m => { $("status").textContent = m; };
+  const serverNow = () => Date.now() + off;
+  const target = () => S.paused ? S.time : S.time + (serverNow() - S.at) / 1000;
+
+  /* ---------- \u0447\u0430\u0441\u044b \u0441\u0435\u0440\u0432\u0435\u0440\u0430 ---------- */
+  async function syncClock() {
+    let best = 1e9;
+    for (let i = 0; i < 5; i++) {
+      await new Promise(ok => {
+        const t0 = Date.now();
+        socket.emit("time", s => { const t1 = Date.now(), rtt = t1 - t0; if (rtt < best) { best = rtt; off = s - (t0 + t1) / 2; } ok(); });
+      });
+    }
+  }
+
+  /* ---------- \u043a\u043e\u043c\u043d\u0430\u0442\u0430 ---------- */
+  function sendJoin() {
+    socket.emit("join-room", { room, password: roomPw, ownerKey,
+      avatar: localStorage.getItem("wt-avatar"), name: localStorage.getItem("wt-name") || "" });
+  }
+  function joinRoom(code, create) {
+    code = String(code || "").trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 40);
+    if (!code) { status("\u0412\u0432\u0435\u0434\u0438 \u043a\u043e\u0434 \u043a\u043e\u043c\u043d\u0430\u0442\u044b."); return; }
+    room = code; roomPw = $("pwInput").value;
+    $("roomInput").value = code;
+    $("roomLabel").textContent = "\u041a\u043e\u043c\u043d\u0430\u0442\u0430: " + code;
+    sendJoin();
+    const u = new URL(location.href); u.searchParams.set("room", code); history.replaceState({}, "", u);
+    status("\u041f\u043e\u0434\u043a\u043b\u044e\u0447\u0430\u0435\u043c\u0441\u044f \u043a \u043a\u043e\u043c\u043d\u0430\u0442\u0435\u2026");
+  }
+  function resetUi(msg) {
+    document.body.classList.remove("in");
+    room = ""; currentUrl = ""; me = null;
+    if (hls) { hls.destroy(); hls = null; }
+    $("roomLabel").textContent = "\u041a\u043e\u043c\u043d\u0430\u0442\u0430 \u043d\u0435 \u0432\u044b\u0431\u0440\u0430\u043d\u0430"; $("modeLabel").textContent = "";
+    $("usersLabel").innerHTML = "";
+    $("empty").style.display = "grid"; $("youtubePlayer").style.display = "none";
+    const v = $("mp4Player"); v.pause(); v.removeAttribute("src"); v.style.display = "none";
+    $("embedFrame").style.display = "none"; $("embedFrame").removeAttribute("src");
+    if (yt && yt.pauseVideo) yt.pauseVideo();
+    $("settings").style.display = "none";
+    $("queueList").textContent = "\u041f\u043e\u043a\u0430 \u043f\u0443\u0441\u0442\u043e.";
+    status(msg);
+    const u = new URL(location.href); u.searchParams.delete("room"); history.replaceState({}, "", u);
+  }
+  $("createBtn").onclick = () => joinRoom($("roomInput").value || Math.random().toString(36).slice(2, 8).toUpperCase());
+  $("joinBtn").onclick = () => joinRoom($("roomInput").value);
+  $("roomInput").addEventListener("keydown", e => { if (e.key === "Enter") joinRoom($("roomInput").value); });
+
+  function renderUsers(list) {
+    $("usersLabel").innerHTML = list.map(u => {
+      const mine = me && u.id === me.id;
+      return '<div class="mini' + (mine ? " me" : "") + (u.owner ? " own" : "") + '"' + (mine ? ' id="meChip"' : "") + ' style="background:' + u.color + '" title="' + esc(u.name) + '">' + u.emoji + "</div>";
+    }).join("");
+    const chip = $("meChip");
+    if (chip) chip.onclick = () => { window.openSheet("menu"); $("profile").style.display = "block"; fillProfile(); };
+    $("settings").style.display = me && me.owner ? "block" : "none";
+  }
+  function fillProfile() {
+    if (!me) return;
+    $("nameInput").value = me.name; pickAvatar = me.avatar;
+    $("emoList").innerHTML = avatars.map((e, i) => '<button class="' + (i === pickAvatar ? "on" : "") + '" data-i="' + i + '">' + e + "</button>").join("");
+    $("emoList").querySelectorAll("button").forEach(b => b.onclick = () => { pickAvatar = +b.dataset.i; fillProfile(); $("nameInput").value = $("nameInput").value; });
+  }
+  $("saveProfile").onclick = () => {
+    const name = $("nameInput").value.trim();
+    localStorage.setItem("wt-name", name); localStorage.setItem("wt-avatar", pickAvatar);
+    socket.emit("profile", { name, avatar: pickAvatar });
+    $("profile").style.display = "none";
+  };
+  function renderMode(mode, locked) {
+    $("modeLabel").textContent = (mode === "owner" ? "\u0423\u043f\u0440\u0430\u0432\u043b\u044f\u0435\u0442 \u0441\u043e\u0437\u0434\u0430\u0442\u0435\u043b\u044c" : "\u0423\u043f\u0440\u0430\u0432\u043b\u044f\u044e\u0442 \u0432\u0441\u0435") + (locked ? " \ud83d\udd12" : "");
+    $("modeSel").value = mode;
+  }
+  $("saveSettings").onclick = () => {
+    const d = { mode: $("modeSel").value };
+    if ($("newPw").value !== "") d.password = $("newPw").value;
+    else if (document.activeElement === $("newPw")) d.password = "";
+    socket.emit("settings", d); $("newPw").value = "";
+  };
+  $("closeBtn").onclick = () => { if (confirm("\u0417\u0430\u043a\u0440\u044b\u0442\u044c \u043a\u043e\u043c\u043d\u0430\u0442\u0443 \u0434\u043b\u044f \u0432\u0441\u0435\u0445?")) socket.emit("close-room"); };
+
+  /* ---------- \u0438\u0441\u0442\u043e\u0447\u043d\u0438\u043a\u0438 \u0432\u0438\u0434\u0435\u043e ---------- */
+  function youtubeId(url) {
+    try {
+      const u = new URL(url);
+      if (u.hostname.includes("youtu.be")) return u.pathname.split("/").filter(Boolean)[0] || "";
+      if (u.hostname.includes("youtube.com") || u.hostname.includes("youtube-nocookie.com")) {
+        if (u.searchParams.get("v")) return u.searchParams.get("v");
+        const p = u.pathname.split("/").filter(Boolean), i = p.findIndex(x => ["embed", "shorts", "live"].includes(x));
+        if (i >= 0) return p[i + 1] || "";
+      }
+    } catch (e) {}
+    return "";
+  }
+  function embedSrc(url) {
+    try {
+      const u = new URL(url), h = u.hostname.replace(/^www\./, ""); let m;
+      if (h === "vimeo.com" && (m = u.pathname.match(/\/(\d+)/))) return "https://player.vimeo.com/video/" + m[1];
+      if (h === "rutube.ru" && (m = u.pathname.match(/\/video\/(\w+)/))) return "https://rutube.ru/play/embed/" + m[1];
+      if (h === "dailymotion.com" && (m = u.pathname.match(/\/video\/(\w+)/))) return "https://www.dailymotion.com/embed/video/" + m[1];
+      if (h === "vk.com" || h === "vkvideo.ru") return url;
+    } catch (e) {}
+    return "";
+  }
+  const isEmbed = url => !!url && !youtubeId(url) && !!embedSrc(url);
+  const loadScript = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+
+  function loadYouTubeApi(cb) {
+    if (window.YT && window.YT.Player) { cb(); return; }
+    window.onYouTubeIframeAPIReady = cb;
+    if (!apiLoading) { apiLoading = true; loadScript("https://www.youtube.com/iframe_api"); }
+  }
+  function showYouTube(id, startAt, autoplay) {
+    $("youtubePlayer").style.display = "block";
+    loadYouTubeApi(() => {
+      if (!yt) {
+        yt = new YT.Player("youtubePlayer", {
+          width: "100%", height: "100%", videoId: id,
+          playerVars: { playsinline: 1, rel: 0, origin: location.origin, start: Math.floor(startAt) },
+          events: {
+            onReady: () => { ytReady = true; if (autoplay) yt.playVideo(); },
+            onStateChange: e => {
+              if (applying) return;
+              if (e.data === YT.PlayerState.PLAYING) sendControl("play");
+              else if (e.data === YT.PlayerState.PAUSED) sendControl("pause");
+              else if (e.data === YT.PlayerState.ENDED) socket.emit("ended", currentUrl);
+            },
+            onError: () => status("YouTube \u043d\u0435 \u0440\u0430\u0437\u0440\u0435\u0448\u0430\u0435\u0442 \u0432\u0441\u0442\u0440\u043e\u0435\u043d\u043d\u043e\u0435 \u0432\u043e\u0441\u043f\u0440\u043e\u0438\u0437\u0432\u0435\u0434\u0435\u043d\u0438\u0435 \u044d\u0442\u043e\u0433\u043e \u0440\u043e\u043b\u0438\u043a\u0430.")
+          }
+        });
+      } else {
+        yt.loadVideoById({ videoId: id, startSeconds: Math.floor(startAt) });
+        if (!autoplay) yt.pauseVideo();
+      }
+    });
+  }
+  function displayVideo(url, startAt = 0, autoplay = false) {
+    currentUrl = url;
+    const id = youtubeId(url), v = $("mp4Player"), frame = $("embedFrame");
+    $("empty").style.display = "none";
+    if (hls) { hls.destroy(); hls = null; }
+    if (id) {
+      v.pause(); v.style.display = "none"; frame.style.display = "none"; frame.removeAttribute("src");
+      showYouTube(id, startAt, autoplay); status("\u0412\u0438\u0434\u0435\u043e YouTube \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043d\u043e."); return;
+    }
+    $("youtubePlayer").style.display = "none";
+    if (yt && yt.pauseVideo) yt.pauseVideo();
+    const embed = embedSrc(url);
+    if (embed) {
+      v.pause(); v.style.display = "none"; frame.src = embed; frame.style.display = "block";
+      status("\u042d\u0442\u043e \u0432\u0438\u0434\u0435\u043e \u043e\u0442\u043a\u0440\u044b\u0442\u043e \u0431\u0435\u0437 \u0441\u0438\u043d\u0445\u0440\u043e\u043d\u0438\u0437\u0430\u0446\u0438\u0438: Play \u043d\u0443\u0436\u043d\u043e \u043d\u0430\u0436\u0438\u043c\u0430\u0442\u044c \u0432\u0441\u0435\u043c \u0432\u043c\u0435\u0441\u0442\u0435."); return;
+    }
+    frame.style.display = "none"; frame.removeAttribute("src");
+    v.style.display = "block";
+    v.addEventListener("loadedmetadata", () => {
+      if (startAt > 0) v.currentTime = startAt;
+      if (autoplay) v.play().catch(() => status("\u041d\u0430\u0436\u043c\u0438 Play \u043d\u0430 \u043f\u043b\u0435\u0435\u0440\u0435 \u2014 \u0431\u0440\u0430\u0443\u0437\u0435\u0440 \u0431\u043b\u043e\u043a\u0438\u0440\u0443\u0435\u0442 \u0430\u0432\u0442\u043e\u0437\u0430\u043f\u0443\u0441\u043a."));
+    }, { once: true });
+    if (/\.m3u8(\?|$)/i.test(url) && !v.canPlayType("application/vnd.apple.mpegurl")) {
+      loadScript("https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js")
+        .then(() => { hls = new Hls(); hls.loadSource(url); hls.attachMedia(v); })
+        .catch(() => status("\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u043a\u0443 m3u8."));
+    } else v.src = url;
+    status("\u0412\u0438\u0434\u0435\u043e \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043d\u043e.");
+  }
+  $("mp4Player").addEventListener("error", () => {
+    if (currentUrl && !youtubeId(currentUrl) && !isEmbed(currentUrl))
+      status("\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0432\u043e\u0441\u043f\u0440\u043e\u0438\u0437\u0432\u0435\u0441\u0442\u0438. \u041d\u0443\u0436\u043d\u0430 \u043f\u0440\u044f\u043c\u0430\u044f \u0441\u0441\u044b\u043b\u043a\u0430 \u043d\u0430 \u0432\u0438\u0434\u0435\u043e\u0444\u0430\u0439\u043b (.mp4, .webm, .m3u8), \u0430 \u043d\u0435 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0430 \u0441\u0430\u0439\u0442\u0430.");
+  });
+
+  /* ---------- \u0441\u0438\u043d\u0445\u0440\u043e\u043d\u0438\u0437\u0430\u0446\u0438\u044f ---------- */
+  const localTime = () => youtubeId(currentUrl) && yt && ytReady ? (yt.getCurrentTime() || 0) : ($("mp4Player").currentTime || 0);
+  function sendControl(action) {
+    if (!room || applying || !currentUrl || isEmbed(currentUrl)) return;
+    const time = localTime();
+    S = { time, paused: action === "pause" ? true : action === "play" ? false : S.paused, at: serverNow() };
+    socket.emit("control", { action, time });
+  }
+  const v0 = $("mp4Player");
+  v0.addEventListener("play", () => sendControl("play"));
+  v0.addEventListener("pause", () => sendControl("pause"));
+  v0.addEventListener("seeked", () => sendControl("seek"));
+  v0.addEventListener("ended", () => { if (room && !applying) socket.emit("ended", currentUrl); });
+
+  function applyHard() {
+    if (!currentUrl || isEmbed(currentUrl)) return;
+    applying = true;
+    const t = target();
+    if (youtubeId(currentUrl)) {
+      if (yt && ytReady) {
+        if (Math.abs(yt.getCurrentTime() - t) > 0.7) yt.seekTo(t, true);
+        S.paused ? yt.pauseVideo() : yt.playVideo();
+      }
+    } else if (v0.getAttribute("src") || hls) {
+      if (Math.abs(v0.currentTime - t) > 0.7) v0.currentTime = t;
+      S.paused ? v0.pause() : v0.play().catch(() => status("\u041d\u0430\u0436\u043c\u0438 Play \u043d\u0430 \u043f\u043b\u0435\u0435\u0440\u0435 \u2014 \u0431\u0440\u0430\u0443\u0437\u0435\u0440 \u0431\u043b\u043e\u043a\u0438\u0440\u0443\u0435\u0442 \u0430\u0432\u0442\u043e\u0437\u0430\u043f\u0443\u0441\u043a."));
+    }
+    setTimeout(() => { applying = false; }, 700);
+  }
+  setInterval(() => {
+    if (!room || !currentUrl || isEmbed(currentUrl) || applying) return;
+    const isYt = !!youtubeId(currentUrl);
+    if (isYt ? !(yt && ytReady) : (v0.readyState < 2 || v0.ended)) return;
+    const t = target(), cur = localTime();
+    const playing = isYt ? [1, 3].includes(yt.getPlayerState()) : !v0.paused;
+    if (playing === S.paused || Math.abs(cur - t) > (isYt ? 1.5 : 2)) { applyHard(); return; }
+    if (!isYt) { const d = cur - t; v0.playbackRate = Math.abs(d) > 0.3 ? (d < 0 ? 1.05 : 0.95) : 1; }
+  }, 1000);
+
+  function onVideo(st) {
+    S = { time: st.time, paused: st.paused, at: st.at };
+    renderQueue(st.queue || []);
+    if (st.videoUrl) displayVideo(st.videoUrl, target(), !S.paused);
+  }
+
+  /* ---------- \u0437\u0430\u0433\u0440\u0443\u0437\u043a\u0430 \u0438 \u043e\u0447\u0435\u0440\u0435\u0434\u044c ---------- */
+  async function checkLink(url) {
+    status("\u041f\u0440\u043e\u0432\u0435\u0440\u044f\u044e \u0441\u0441\u044b\u043b\u043a\u0443\u2026");
+    try {
+      const j = await (await fetch("/api/check?url=" + encodeURIComponent(url))).json();
+      if (!j.ok) { status("\u26a0 " + j.message); return false; }
+      if (j.message) status(j.message);
+      return true;
+    } catch (e) { status("\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u043f\u0440\u043e\u0432\u0435\u0440\u0438\u0442\u044c \u0441\u0441\u044b\u043b\u043a\u0443, \u043f\u0440\u043e\u0431\u0443\u044e \u043a\u0430\u043a \u0435\u0441\u0442\u044c."); return true; }
+  }
+  async function getUrl() {
+    const url = $("videoUrl").value.trim();
+    if (!url) { status("\u0421\u043d\u0430\u0447\u0430\u043b\u0430 \u0432\u0441\u0442\u0430\u0432\u044c \u0441\u0441\u044b\u043b\u043a\u0443."); return ""; }
+    if (!room) { status("\u0421\u043d\u0430\u0447\u0430\u043b\u0430 \u0441\u043e\u0437\u0434\u0430\u0439 \u043a\u043e\u043c\u043d\u0430\u0442\u0443 \u0438\u043b\u0438 \u0432\u043e\u0439\u0434\u0438 \u0432 \u043d\u0435\u0451."); return ""; }
+    return (await checkLink(url)) ? url : "";
+  }
+  $("loadBtn").onclick = async () => {
+    const url = await getUrl(); if (!url) return;
+    S = { time: 0, paused: true, at: serverNow() };
+    displayVideo(url, 0, false); socket.emit("set-video", url);
+  };
+  $("queueBtn").onclick = async () => { const url = await getUrl(); if (url) { socket.emit("queue-add", url); $("videoUrl").value = ""; } };
+  $("videoUrl").addEventListener("keydown", e => { if (e.key === "Enter") $("loadBtn").click(); });
+  $("nextBtn").onclick = () => room && socket.emit("queue-next");
+  function renderQueue(q) {
+    $("queueList").innerHTML = q.length ? q.map((u, i) => "<div><span>" + (i + 1) + ". " + esc(u.length > 70 ? u.slice(0, 67) + "\u2026" : u) + '</span><button data-i="' + i + '">\u2715</button></div>').join("") : "\u041f\u043e\u043a\u0430 \u043f\u0443\u0441\u0442\u043e.";
+    $("queueList").querySelectorAll("button").forEach(b => b.onclick = () => socket.emit("queue-remove", +b.dataset.i));
+  }
+
+  /* ---------- \u0447\u0430\u0442 \u0438 \u0440\u0435\u0430\u043a\u0446\u0438\u0438 ---------- */
+  function addChat(html, cls) {
+    const box = $("chatBox"), d = document.createElement("div");
+    if (cls) d.className = cls; d.innerHTML = html; box.appendChild(d);
+    while (box.children.length > 100) box.firstChild.remove();
+    box.scrollTop = box.scrollHeight;
+  }
+  const sendChat = () => { const t = $("chatInput").value.trim(); if (t && room) { socket.emit("chat", t); $("chatInput").value = ""; } };
+  $("chatSend").onclick = sendChat;
+  $("chatInput").addEventListener("keydown", e => { if (e.key === "Enter") sendChat(); });
+  ["\u2764\ufe0f", "\ud83d\ude02", "\ud83d\ude2e", "\ud83d\udc4f", "\ud83d\udd25"].forEach(e => {
+    const b = document.createElement("button"); b.textContent = e;
+    b.onclick = () => room && socket.emit("react", e); $("reactRow").appendChild(b);
+  });
+  function floatReaction(d) {
+    const el = document.createElement("div");
+    el.className = "fl"; el.style.left = 5 + Math.random() * 85 + "%";
+    el.innerHTML = d.emoji + "<small>" + esc(d.user.name) + "</small>";
+    $("playerBox").appendChild(el); setTimeout(() => el.remove(), 2700);
+  }
+
+  /* ---------- \u0441\u043e\u0431\u044b\u0442\u0438\u044f \u0441\u0435\u0440\u0432\u0435\u0440\u0430 ---------- */
+  socket.on("connect", () => { syncClock(); status("\u0421\u043e\u0435\u0434\u0438\u043d\u0435\u043d\u0438\u0435 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u043e."); if (room) sendJoin(); });
+  socket.on("disconnect", () => status("\u0421\u043e\u0435\u0434\u0438\u043d\u0435\u043d\u0438\u0435 \u043f\u043e\u0442\u0435\u0440\u044f\u043d\u043e. \u041f\u0435\u0440\u0435\u043f\u043e\u0434\u043a\u043b\u044e\u0447\u0430\u0435\u043c\u0441\u044f\u2026"));
+  socket.on("room-error", (msg, info) => {
+    status(msg);
+    if (!me) { room = ""; $("roomLabel").textContent = "\u041a\u043e\u043c\u043d\u0430\u0442\u0430 \u043d\u0435 \u0432\u044b\u0431\u0440\u0430\u043d\u0430"; if (info && info.needPassword) $("pwInput").focus(); }
+  });
+  socket.on("room-full", max => { room = ""; $("roomLabel").textContent = "\u041a\u043e\u043c\u043d\u0430\u0442\u0430 \u043d\u0435 \u0432\u044b\u0431\u0440\u0430\u043d\u0430"; status("\u041a\u043e\u043c\u043d\u0430\u0442\u0430 \u0437\u0430\u043f\u043e\u043b\u043d\u0435\u043d\u0430: \u043c\u0430\u043a\u0441\u0438\u043c\u0443\u043c " + max + " \u0447\u0435\u043b\u043e\u0432\u0435\u043a\u0430."); });
+  socket.on("room-state", st => {
+    document.body.classList.add("in");
+    me = st.me; avatars = st.avatars;
+    localStorage.setItem("wt-avatar", me.avatar);
+    renderUsers(st.users); renderMode(st.mode, st.locked); onVideo(st);
+    status("\u0422\u044b \u0432 \u043a\u043e\u043c\u043d\u0430\u0442\u0435 " + room + ". \u041e\u0442\u043f\u0440\u0430\u0432\u044c \u0434\u0440\u0443\u0433\u0443 \u0441\u0441\u044b\u043b\u043a\u0443-\u043f\u0440\u0438\u0433\u043b\u0430\u0448\u0435\u043d\u0438\u0435.");
+  });
+  socket.on("room-users", list => { const m = list.find(u => me && u.id === me.id); if (m) me = m; renderUsers(list); });
+  socket.on("video-changed", st => { onVideo(st); status("\u0417\u0430\u0433\u0440\u0443\u0436\u0435\u043d\u043e \u043d\u043e\u0432\u043e\u0435 \u0432\u0438\u0434\u0435\u043e."); });
+  socket.on("playback", d => { S = { time: d.time, paused: d.paused, at: d.at }; applyHard(); });
+  socket.on("queue", renderQueue);
+  socket.on("settings", d => renderMode(d.mode, d.locked));
+  socket.on("denied", () => { status("\u0421\u0435\u0439\u0447\u0430\u0441 \u0443\u043f\u0440\u0430\u0432\u043b\u044f\u0435\u0442 \u0442\u043e\u043b\u044c\u043a\u043e \u0441\u043e\u0437\u0434\u0430\u0442\u0435\u043b\u044c \u043a\u043e\u043c\u043d\u0430\u0442\u044b."); socket.emit("get-state"); });
+  socket.on("state-reply", st => {
+    if (st.videoUrl && st.videoUrl !== currentUrl) onVideo(st);
+    else { S = { time: st.time, paused: st.paused, at: st.at }; renderQueue(st.queue || []); applyHard(); }
+  });
+  socket.on("sys", t => addChat(esc(t), "sys"));
+  socket.on("chat", d => addChat('<b style="color:' + d.user.color + '">' + d.user.emoji + " " + esc(d.user.name) + ":</b> " + esc(d.text)));
+  socket.on("react", floatReaction);
+  socket.on("room-closed", () => resetUi("\u041a\u043e\u043c\u043d\u0430\u0442\u0430 \u0437\u0430\u043a\u0440\u044b\u0442\u0430 \u0441\u043e\u0437\u0434\u0430\u0442\u0435\u043b\u0435\u043c."));
+
+  $("syncBtn").onclick = () => room && (socket.emit("get-state"), status("\u0421\u0438\u043d\u0445\u0440\u043e\u043d\u0438\u0437\u0438\u0440\u0443\u044e\u2026"));
+  $("copyBtn").onclick = async () => {
+    if (!room) { status("\u0421\u043d\u0430\u0447\u0430\u043b\u0430 \u0432\u043e\u0439\u0434\u0438 \u0432 \u043a\u043e\u043c\u043d\u0430\u0442\u0443."); return; }
+    const link = location.origin + location.pathname + "?room=" + encodeURIComponent(room);
+    try { await navigator.clipboard.writeText(link); status("\u0421\u0441\u044b\u043b\u043a\u0430 \u043d\u0430 \u043a\u043e\u043c\u043d\u0430\u0442\u0443 \u0441\u043a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u0430."); }
+    catch (e) { prompt("\u0421\u043a\u043e\u043f\u0438\u0440\u0443\u0439 \u0441\u0441\u044b\u043b\u043a\u0443:", link); }
+  };
+  $("leaveBtn").onclick = () => { socket.disconnect(); socket.connect(); resetUi("\u0422\u044b \u0432\u044b\u0448\u0435\u043b \u0438\u0437 \u043a\u043e\u043c\u043d\u0430\u0442\u044b."); };
+
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+  const initialRoom = new URLSearchParams(location.search).get("room");
+  if (initialRoom) { $("roomInput").value = initialRoom; joinRoom(initialRoom); }
+})();
+</script>
+<script>
+function closeSheets(){document.querySelectorAll(".sheet").forEach(function(e){e.classList.remove("open")})}
+window.openSheet=function(id){document.getElementById("sheet-"+id).classList.add("open")};
+document.querySelectorAll("[data-open]").forEach(function(b){b.onclick=function(){window.openSheet(b.dataset.open)}});
+document.querySelectorAll(".sheet .bk,.sheet .x").forEach(function(e){e.onclick=closeSheets});
+["loadBtn","leaveBtn"].forEach(function(i){document.getElementById(i).addEventListener("click",closeSheets)});
+new MutationObserver(function(){if(!document.body.classList.contains("in"))closeSheets()}).observe(document.body,{attributes:true,attributeFilter:["class"]});
+(function(){var s=document.getElementById("status"),t;new MutationObserver(function(){if(!s.textContent)return;s.classList.add("show");clearTimeout(t);t=setTimeout(function(){s.classList.remove("show")},5000)}).observe(s,{childList:true,characterData:true,subtree:true})})();
+</script>
+</body>
+</html>
