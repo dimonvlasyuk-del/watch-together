@@ -7,7 +7,7 @@
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <title>Watch Together</title>
-<script>addEventListener("error",function(e){var b=document.getElementById("err");if(!b)return;b.style.display="block";var t=e.target;b.textContent=t&&t.src?"\u041d\u0435 \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u043b\u0441\u044f \u0444\u0430\u0439\u043b: "+t.src:"\u041e\u0448\u0438\u0431\u043a\u0430 \u0432 \u043a\u043e\u0434\u0435: "+e.message+" (\u0441\u0442\u0440\u043e\u043a\u0430 "+e.lineno+")"},true)</script>
+<script>addEventListener("error",function(e){var b=document.getElementById("err");if(!b)return;var t=e.target;if(t&&(t.tagName==="VIDEO"||t.tagName==="IFRAME"||t.tagName==="IMG"))return;b.style.display="block";b.textContent=t&&t.src?"\u041d\u0435 \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u043b\u0441\u044f \u0444\u0430\u0439\u043b: "+t.src:"\u041e\u0448\u0438\u0431\u043a\u0430 \u0432 \u043a\u043e\u0434\u0435: "+e.message+" (\u0441\u0442\u0440\u043e\u043a\u0430 "+e.lineno+")"},true)</script>
 <style>
 :root{color-scheme:dark;--bg:#050304;--glass:rgba(255,255,255,.05);--line:rgba(255,255,255,.1);--text:#f6ecec;--dim:#ab9496;--a1:#ff4b55;--a2:#e5202e;--grad:linear-gradient(135deg,#ff4b55,#e5202e);--ink:#ffffff}
 *{box-sizing:border-box}
@@ -195,6 +195,32 @@ body.in .wrap{max-width:900px;height:100dvh;display:flex;flex-direction:column;p
 .status.show{transform:none}
 button.danger{color:#ff7b84;text-shadow:none;background:linear-gradient(180deg,rgba(255,255,255,.16) 0,rgba(255,255,255,0) 50%),var(--noise),linear-gradient(115deg,#5a0b15,#2a0509);background-blend-mode:normal,overlay,normal;box-shadow:inset 0 0 0 1px rgba(255,75,85,.6),0 8px 20px rgba(0,0,0,.5)}
 h1{background-image:linear-gradient(90deg,#ff6b73,#ff2d3d,#c4121f,#ff6b73)}
+
+/* ===== v7: broken glass button, layout fixes ===== */
+body.in .wrap{position:fixed;left:0;right:0;margin:0 auto;top:var(--vt,0px);height:var(--vh,100dvh);max-width:900px;padding:0}
+html:has(body.in){overflow:hidden;overscroll-behavior:none}
+.roomonly .react button,.roomonly .emo button{padding:0;display:grid;place-items:center;line-height:1}
+.roomonly button.crack{width:34px;height:34px;padding:0;font-size:20px;font-weight:300;color:#fff;text-shadow:0 0 8px rgba(255,60,70,.9);
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='white' stroke-linecap='round'%3E%3Cpath d='M25 14 L39 5 M25 14 L40 23 M25 14 L31 40 M25 14 L9 2 M25 14 L1 19 M25 14 L13 40' stroke-opacity='.75' stroke-width='.8'/%3E%3Cpath d='M25 14 L31 11 L34 16 L29 20 L22 19 Z' stroke-opacity='.6' stroke-width='.6'/%3E%3Cpath d='M33 8 L36 12 M37 23 L33 28 M29 30 L24 32 M16 17 L14 11 M10 19 L8 24 M18 28 L22 24' stroke-opacity='.5' stroke-width='.5'/%3E%3C/g%3E%3Ccircle cx='25' cy='14' r='1.3' fill='white' fill-opacity='.95'/%3E%3C/svg%3E"),linear-gradient(135deg,rgba(255,255,255,.34) 0,rgba(255,255,255,.05) 38%,rgba(255,40,55,.28) 100%),radial-gradient(circle at 70% 30%,rgba(255,80,90,.35),rgba(20,0,4,.85) 70%);
+ background-size:100% 100%,auto,auto;background-blend-mode:normal;
+ border:1px solid rgba(255,255,255,.55);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -6px 10px rgba(120,0,10,.55),0 0 16px rgba(255,40,55,.55),2px 3px 0 rgba(255,255,255,.08)}
+.roomonly button.crack:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -6px 10px rgba(120,0,10,.55),0 0 24px rgba(255,60,70,.85)}
+#empty{cursor:pointer}
+
+/* ===== v8: video overlay chat, broken glass bubbles ===== */
+#ovChat{position:absolute;left:10px;right:56px;bottom:46px;display:flex;flex-direction:column;gap:5px;align-items:flex-start;pointer-events:none;z-index:4}
+.bub{max-width:84%;padding:6px 12px 7px;border-radius:14px 14px 14px 4px;font-size:13px;line-height:1.35;color:#fff;word-break:break-word;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 40' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='white' stroke-linecap='round'%3E%3Cpath d='M113 5 L66 2 M113 5 L92 40 M113 5 L120 30 M113 5 L48 24 M113 5 L101 40' stroke-opacity='.55' stroke-width='.7'/%3E%3Cpath d='M113 5 L100 3 L96 12 L106 15 Z' stroke-opacity='.45' stroke-width='.6'/%3E%3Cpath d='M84 3 L82 9 M72 12 L76 18 M98 22 L90 24 M60 10 L56 16' stroke-opacity='.4' stroke-width='.5'/%3E%3C/g%3E%3Ccircle cx='113' cy='5' r='1.3' fill='white' fill-opacity='.85'/%3E%3C/svg%3E"),linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 45%,rgba(229,32,46,.2)),rgba(14,3,6,.55);
+ background-repeat:no-repeat;background-position:right top,0 0,0 0;background-size:120px 100%,auto,auto;
+ border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 14px rgba(229,32,46,.35),0 4px 12px rgba(0,0,0,.45);
+ -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);text-shadow:0 1px 2px rgba(0,0,0,.6);
+ display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;animation:bub 7s ease forwards}
+@keyframes bub{0%{opacity:0;transform:translateY(10px) scale(.96)}5%{opacity:1;transform:none}86%{opacity:.95}100%{opacity:0;transform:translateY(-6px)}}
+.roomonly button.crack.fs{position:absolute;top:8px;right:8px;width:30px;height:30px;z-index:6;opacity:.7}
+.roomonly button.crack.fs:hover{opacity:1}
+#playerBox:fullscreen{aspect-ratio:auto;width:100vw;height:100vh;border-radius:0}
+#playerBox:-webkit-full-screen{aspect-ratio:auto;width:100vw;height:100vh;border-radius:0}
 </style>
 </head>
 <body>
@@ -224,7 +250,7 @@ h1{background-image:linear-gradient(90deg,#ff6b73,#ff2d3d,#c4121f,#ff6b73)}
     <div id="roomInfo"><span id="roomLabel">&#1050;&#1086;&#1084;&#1085;&#1072;&#1090;&#1072; &#1085;&#1077; &#1074;&#1099;&#1073;&#1088;&#1072;&#1085;&#1072;</span><span id="modeLabel"></span></div>
     <div id="usersLabel" class="stack"></div>
     <div class="tools">
-      <button class="ib secondary" data-open="add" title="&#1044;&#1086;&#1073;&#1072;&#1074;&#1080;&#1090;&#1100; &#1074;&#1080;&#1076;&#1077;&#1086;">&#65291;</button>
+      <button class="ib secondary crack" data-open="add" title="&#1044;&#1086;&#1073;&#1072;&#1074;&#1080;&#1090;&#1100; &#1074;&#1080;&#1076;&#1077;&#1086;">+</button>
       <button id="syncBtn" class="ib secondary" title="&#1057;&#1080;&#1085;&#1093;&#1088;&#1086;&#1085;&#1080;&#1079;&#1080;&#1088;&#1086;&#1074;&#1072;&#1090;&#1100; &#1084;&#1077;&#1085;&#1103;">&#10227;</button>
       <button id="copyBtn" class="ib secondary" title="&#1055;&#1088;&#1080;&#1075;&#1083;&#1072;&#1089;&#1080;&#1090;&#1100;">&#128279;</button>
       <button class="ib secondary" data-open="menu" title="&#1052;&#1077;&#1085;&#1102;">&#8943;</button>
@@ -236,6 +262,8 @@ h1{background-image:linear-gradient(90deg,#ff6b73,#ff2d3d,#c4121f,#ff6b73)}
     <div id="youtubePlayer"></div>
     <video id="mp4Player" controls playsinline></video>
     <iframe id="embedFrame" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    <div id="ovChat"></div>
+    <button id="fsBtn" class="ib secondary crack fs" title="&#1042;&#1086; &#1074;&#1077;&#1089;&#1100; &#1101;&#1082;&#1088;&#1072;&#1085;"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9"/></svg></button>
   </div>
 
   <div class="chat">
@@ -284,7 +312,7 @@ h1{background-image:linear-gradient(90deg,#ff6b73,#ff2d3d,#c4121f,#ff6b73)}
   const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const socket = io();
   let room = "", roomPw = "", me = null, avatars = [], pickAvatar = 0;
-  let yt = null, ytReady = false, apiLoading = false, hls = null;
+  let yt = null, ytReady = false, apiLoading = false, hls = null, triedHls = false, reported = false;
   let currentUrl = "", applying = false, off = 0, S = { time: 0, paused: true, at: 0 };
 
   let ownerKey = localStorage.getItem("wt-owner");
@@ -293,6 +321,11 @@ h1{background-image:linear-gradient(90deg,#ff6b73,#ff2d3d,#c4121f,#ff6b73)}
     localStorage.setItem("wt-owner", ownerKey);
   }
 
+  let cid = localStorage.getItem("wt-cid");
+  if (!cid) {
+    cid = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, "0")).join("");
+    localStorage.setItem("wt-cid", cid);
+  }
   const status = m => { $("status").textContent = m; };
   const serverNow = () => Date.now() + off;
   const target = () => S.paused ? S.time : S.time + (serverNow() - S.at) / 1000;
@@ -310,13 +343,14 @@ h1{background-image:linear-gradient(90deg,#ff6b73,#ff2d3d,#c4121f,#ff6b73)}
 
   /* ---------- \u043a\u043e\u043c\u043d\u0430\u0442\u0430 ---------- */
   function sendJoin() {
-    socket.emit("join-room", { room, password: roomPw, ownerKey,
+    socket.emit("join-room", { room, password: roomPw, ownerKey, cid,
       avatar: localStorage.getItem("wt-avatar"), name: localStorage.getItem("wt-name") || "" });
   }
   function joinRoom(code, create) {
     code = String(code || "").trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 40);
     if (!code) { status("\u0412\u0432\u0435\u0434\u0438 \u043a\u043e\u0434 \u043a\u043e\u043c\u043d\u0430\u0442\u044b."); return; }
     room = code; roomPw = $("pwInput").value;
+    try { sessionStorage.setItem("wt-pw", roomPw); } catch (e) {}
     $("roomInput").value = code;
     $("roomLabel").textContent = "\u041a\u043e\u043c\u043d\u0430\u0442\u0430: " + code;
     sendJoin();
@@ -431,7 +465,7 @@ h1{background-image:linear-gradient(90deg,#ff6b73,#ff2d3d,#c4121f,#ff6b73)}
     });
   }
   function displayVideo(url, startAt = 0, autoplay = false) {
-    currentUrl = url;
+    currentUrl = url; triedHls = false; reported = false;
     const id = youtubeId(url), v = $("mp4Player"), frame = $("embedFrame");
     $("empty").style.display = "none";
     if (hls) { hls.destroy(); hls = null; }
@@ -454,14 +488,30 @@ h1{background-image:linear-gradient(90deg,#ff6b73,#ff2d3d,#c4121f,#ff6b73)}
     }, { once: true });
     if (/\.m3u8(\?|$)/i.test(url) && !v.canPlayType("application/vnd.apple.mpegurl")) {
       loadScript("https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js")
-        .then(() => { hls = new Hls(); hls.loadSource(url); hls.attachMedia(v); })
+        .then(() => { hls = new Hls(); hls.on(Hls.Events.ERROR, (e, d) => { if (d.fatal) failed(); }); hls.loadSource(url); hls.attachMedia(v); })
         .catch(() => status("\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u043a\u0443 m3u8."));
     } else v.src = url;
     status("\u0412\u0438\u0434\u0435\u043e \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043d\u043e.");
   }
-  $("mp4Player").addEventListener("error", () => {
-    if (currentUrl && !youtubeId(currentUrl) && !isEmbed(currentUrl))
-      status("\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0432\u043e\u0441\u043f\u0440\u043e\u0438\u0437\u0432\u0435\u0441\u0442\u0438. \u041d\u0443\u0436\u043d\u0430 \u043f\u0440\u044f\u043c\u0430\u044f \u0441\u0441\u044b\u043b\u043a\u0430 \u043d\u0430 \u0432\u0438\u0434\u0435\u043e\u0444\u0430\u0439\u043b (.mp4, .webm, .m3u8), \u0430 \u043d\u0435 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0430 \u0441\u0430\u0439\u0442\u0430.");
+  function failed() {
+    status("\u0412\u0438\u0434\u0435\u043e \u043d\u0435 \u043e\u0442\u043a\u0440\u044b\u043b\u043e\u0441\u044c. \u0421\u0441\u044b\u043b\u043a\u0438 Kodik \u0438 \u043f\u043e\u0445\u043e\u0436\u0438\u0445 \u0441\u0435\u0440\u0432\u0438\u0441\u043e\u0432 \u043f\u0440\u0438\u0432\u044f\u0437\u0430\u043d\u044b \u043a IP \u0442\u043e\u0433\u043e, \u043a\u0442\u043e \u0438\u0445 \u043f\u043e\u043b\u0443\u0447\u0438\u043b, \u0438 \u0443 \u0434\u0440\u0443\u0433\u0438\u0445 \u043d\u0435 \u0440\u0430\u0431\u043e\u0442\u0430\u044e\u0442. \u041d\u0443\u0436\u043d\u0430 \u0441\u0441\u044b\u043b\u043a\u0430 \u0431\u0435\u0437 \u043f\u0440\u0438\u0432\u044f\u0437\u043a\u0438: YouTube \u0438\u043b\u0438 \u0441\u0432\u043e\u0439 MP4.");
+    if (!reported) { reported = true; socket.emit("play-error", currentUrl); }
+  }
+  $("mp4Player").addEventListener("error", async () => {
+    if (!currentUrl || youtubeId(currentUrl) || isEmbed(currentUrl)) return;
+    if (/\.m3u8(\?|$)/i.test(currentUrl) && !hls && !triedHls) {
+      triedHls = true;
+      try {
+        await loadScript("https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js");
+        if (Hls.isSupported()) {
+          hls = new Hls();
+          hls.on(Hls.Events.ERROR, (e, d) => { if (d.fatal) failed(); });
+          hls.loadSource(currentUrl); hls.attachMedia($("mp4Player"));
+          return;
+        }
+      } catch (e) {}
+    }
+    failed();
   });
 
   /* ---------- \u0441\u0438\u043d\u0445\u0440\u043e\u043d\u0438\u0437\u0430\u0446\u0438\u044f ---------- */
@@ -585,7 +635,7 @@ h1{background-image:linear-gradient(90deg,#ff6b73,#ff2d3d,#c4121f,#ff6b73)}
     else { S = { time: st.time, paused: st.paused, at: st.at }; renderQueue(st.queue || []); applyHard(); }
   });
   socket.on("sys", t => addChat(esc(t), "sys"));
-  socket.on("chat", d => addChat('<b style="color:' + d.user.color + '">' + d.user.emoji + " " + esc(d.user.name) + ":</b> " + esc(d.text)));
+  socket.on("chat", d => { showBubble(d); addChat('<b style="color:' + d.user.color + '">' + d.user.emoji + " " + esc(d.user.name) + ":</b> " + esc(d.text)); });
   socket.on("react", floatReaction);
   socket.on("room-closed", () => resetUi("\u041a\u043e\u043c\u043d\u0430\u0442\u0430 \u0437\u0430\u043a\u0440\u044b\u0442\u0430 \u0441\u043e\u0437\u0434\u0430\u0442\u0435\u043b\u0435\u043c."));
 
@@ -596,11 +646,33 @@ h1{background-image:linear-gradient(90deg,#ff6b73,#ff2d3d,#c4121f,#ff6b73)}
     try { await navigator.clipboard.writeText(link); status("\u0421\u0441\u044b\u043b\u043a\u0430 \u043d\u0430 \u043a\u043e\u043c\u043d\u0430\u0442\u0443 \u0441\u043a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u0430."); }
     catch (e) { prompt("\u0421\u043a\u043e\u043f\u0438\u0440\u0443\u0439 \u0441\u0441\u044b\u043b\u043a\u0443:", link); }
   };
-  $("leaveBtn").onclick = () => { socket.disconnect(); socket.connect(); resetUi("\u0422\u044b \u0432\u044b\u0448\u0435\u043b \u0438\u0437 \u043a\u043e\u043c\u043d\u0430\u0442\u044b."); };
+  $("leaveBtn").onclick = () => { socket.emit("leave-room"); resetUi("\u0422\u044b \u0432\u044b\u0448\u0435\u043b \u0438\u0437 \u043a\u043e\u043c\u043d\u0430\u0442\u044b."); };
 
+  function showBubble(d) {
+    if (!currentUrl) return;
+    const box = $("ovChat"), b = document.createElement("div");
+    b.className = "bub";
+    b.innerHTML = '<b style="color:' + d.user.color + '">' + d.user.emoji + " " + esc(d.user.name) + "</b> " + esc(d.text);
+    box.appendChild(b);
+    while (box.children.length > 3) box.firstChild.remove();
+    setTimeout(() => b.remove(), 7000);
+  }
+  $("fsBtn").onclick = () => {
+    const p = $("playerBox");
+    if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else (p.requestFullscreen || p.webkitRequestFullscreen).call(p);
+  };
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
   const initialRoom = new URLSearchParams(location.search).get("room");
-  if (initialRoom) { $("roomInput").value = initialRoom; joinRoom(initialRoom); }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && room) { if (!socket.connected) socket.connect(); else socket.emit("get-state"); }
+  });
+  addEventListener("pageshow", () => { if (room && !socket.connected) socket.connect(); });
+  if (initialRoom) {
+    $("roomInput").value = initialRoom;
+    try { $("pwInput").value = sessionStorage.getItem("wt-pw") || ""; } catch (e) {}
+    joinRoom(initialRoom);
+  }
 })();
 </script>
 <script>
@@ -611,6 +683,11 @@ document.querySelectorAll(".sheet .bk,.sheet .x").forEach(function(e){e.onclick=
 ["loadBtn","leaveBtn"].forEach(function(i){document.getElementById(i).addEventListener("click",closeSheets)});
 new MutationObserver(function(){if(!document.body.classList.contains("in"))closeSheets()}).observe(document.body,{attributes:true,attributeFilter:["class"]});
 (function(){var s=document.getElementById("status"),t;new MutationObserver(function(){if(!s.textContent)return;s.classList.add("show");clearTimeout(t);t=setTimeout(function(){s.classList.remove("show")},5000)}).observe(s,{childList:true,characterData:true,subtree:true})})();
+</script>
+<script>
+(function(){var vv=window.visualViewport,r=document.documentElement.style;function fit(){r.setProperty("--vh",(vv?vv.height:innerHeight)+"px");r.setProperty("--vt",(vv?vv.offsetTop:0)+"px")}
+if(vv){vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit)}addEventListener("resize",fit);fit();
+document.getElementById("empty").onclick=function(){window.openSheet("add")}})();
 </script>
 </body>
 </html>
