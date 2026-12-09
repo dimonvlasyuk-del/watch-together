@@ -107,6 +107,7 @@ async function checkUrl(raw) {
   }
   if (["vimeo.com", "rutube.ru", "dailymotion.com", "vk.com", "vkvideo.ru"].includes(h))
     return { ok: true, message: "\u0412\u0438\u0434\u0435\u043e \u043e\u0442\u043a\u0440\u043e\u0435\u0442\u0441\u044f \u0431\u0435\u0437 \u0441\u0438\u043d\u0445\u0440\u043e\u043d\u0438\u0437\u0430\u0446\u0438\u0438 \u043f\u043b\u0435\u0435\u0440\u0430." };
+  if (/solodcdn|kodik/i.test(h)) return { ok: true, message: "\u0412\u043d\u0438\u043c\u0430\u043d\u0438\u0435: \u0441\u0441\u044b\u043b\u043a\u0438 \u044d\u0442\u043e\u0433\u043e \u0441\u0435\u0440\u0432\u0438\u0441\u0430 \u043f\u0440\u0438\u0432\u044f\u0437\u0430\u043d\u044b \u043a IP \u0438 \u0443 \u0434\u0440\u0443\u0437\u0435\u0439 \u043c\u043e\u0433\u0443\u0442 \u043d\u0435 \u043e\u0442\u043a\u0440\u044b\u0442\u044c\u0441\u044f." };
   const r = await safeFetch(raw);
   if (r.status >= 400) return { ok: false, message: "\u0421\u0435\u0440\u0432\u0435\u0440 \u043e\u0442\u0432\u0435\u0442\u0438\u043b \u043e\u0448\u0438\u0431\u043a\u043e\u0439 " + r.status + ". \u0421\u0441\u044b\u043b\u043a\u0430 \u043d\u0435 \u043e\u0442\u043a\u0440\u043e\u0435\u0442\u0441\u044f." };
   const ct = (r.headers.get("content-type") || "").toLowerCase();
@@ -221,6 +222,12 @@ io.on("connection", socket => {
   on("queue-next", () => { const c = ctx(); if (!c) return; if (!can(c)) return deny(); advance(c); });
   on("ended", url => { const c = ctx(); if (c && url === c.r.videoUrl) advance(c); });
 
+  on("play-error", url => {
+    const c = ctx(); if (!c || url !== c.r.videoUrl) return;
+    if (!limit("pe" + socket.id, 2, 60000)) return;
+    say(c.code, tag(c.u) + " \u043d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u043e\u0442\u043a\u0440\u044b\u0442\u044c \u0432\u0438\u0434\u0435\u043e: \u0441\u0441\u044b\u043b\u043a\u0430 \u043c\u043e\u0436\u0435\u0442 \u0431\u044b\u0442\u044c \u043f\u0440\u0438\u0432\u044f\u0437\u0430\u043d\u0430 \u043a IP \u0442\u043e\u0433\u043e, \u043a\u0442\u043e \u0435\u0451 \u043f\u043e\u043b\u0443\u0447\u0438\u043b");
+  });
+
   on("chat", text => {
     const c = ctx(); if (!c || typeof text !== "string" || !text.trim()) return;
     if (!limit("chat" + socket.id, 8, 10000)) return;
@@ -265,3 +272,4 @@ io.on("connection", socket => {
 });
 
 server.listen(process.env.PORT || 3000, () => console.log("Watch Together running"));
+      
